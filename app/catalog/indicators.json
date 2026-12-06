@@ -44,8 +44,7 @@
       {"type": "investing", "slug": "indices/kosdaq-150"},
       {"type": "naver", "codes": ["KQ150", "KOSDAQ150"]}]},
     {"key": "KVALUEUP", "name": "K-밸류업", "group": "kr_stock", "decimals": 2, "sources": [
-      {"type": "investing", "slug": "indices/korea-value-up", "search": "Value-up", "search_country": "Korea"},
-      {"type": "naver", "codes": ["KVALUEUP", "KVU", "KRXVALUEUP"]}]},
+      {"type": "naver", "codes": ["KVALUE"]}]},
 
     {"key": "SX5E", "name": "STOXX 50", "group": "global_stock", "decimals": 2, "sources": [
       {"type": "investing", "slug": "indices/eu-stoxx50", "pair_id": 175},
@@ -128,6 +127,9 @@
       {"type": "yahoo", "symbol": "HG=F"}]}
   ],
   "economic_events": [
+    {"key": "BOK", "name": "한국 기준금리", "bok": true, "unit": "%"},
+    {"key": "FED", "name": "미국 기준금리(상단)", "investing_pattern": "^Fed Interest Rate Decision", "unit": "%",
+     "fred": {"series": "DFEDTARU", "transform": "level"}},
     {"key": "CPI", "name": "소비자물가지수(CPI, YoY)", "investing_pattern": "^CPI \\(YoY\\)", "unit": "%",
      "fred": {"series": "CPIAUCSL", "transform": "yoy"}},
     {"key": "PPI", "name": "생산자물가지수(PPI, MoM)", "investing_pattern": "^PPI \\(MoM\\)", "unit": "%",

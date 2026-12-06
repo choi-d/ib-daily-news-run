@@ -21,13 +21,13 @@
     </section>
 
     <section class="cell">
-      <h2>미국 주요 경제지표</h2>
+      <h2>기준금리 · 미국 주요 경제지표</h2>
       <table class="econ">
         <colgroup><col class="c-date"><col class="c-ev"><col><col><col></colgroup>
         <thead><tr><th>Upcoming</th><th></th><th>실제</th><th>예측</th><th>이전</th></tr></thead>
         <tbody>
         {% for e in vm.econ %}
-          <tr title="출처: {{ e.source or '없음' }}">
+          <tr title="출처: {{ e.source or '없음' }}"{% if e.key == 'FED' %} class="sep"{% endif %}>
             <td>{% if e.ref_month %}{{ e.ref_month }}월분{% else %}{{ e.date|md }}{% endif %}</td>
             <td class="ev">{{ e.name }}</td>
             <td>{{ e.actual or '-' }}</td>

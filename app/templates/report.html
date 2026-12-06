@@ -25,7 +25,7 @@
     </div>
   </div>
   <div class="tb-status" id="status-line" aria-live="polite">
-    데이터 갱신 {{ vm.updated_at|kst }} KST{% if static_mode %} · 평일 07:30 자동 갱신{% elif next_run %} · 다음 자동 갱신 {{ next_run|kst }}{% endif %}
+    데이터 갱신 {{ vm.updated_at|kst }} KST{% if static_mode %} · 매일 07:30 자동 갱신{% elif next_run %} · 다음 자동 갱신 {{ next_run|kst }}{% endif %}
   </div>
 </header>
 <main class="stage">

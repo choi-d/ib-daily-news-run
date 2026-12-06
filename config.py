@@ -73,7 +73,7 @@ class Config:
     SCHEDULER_ENABLED = _env_bool("SCHEDULER_ENABLED", True)
     SCHEDULE_HOUR = _env_int("SCHEDULE_HOUR", 7)
     SCHEDULE_MINUTE = _env_int("SCHEDULE_MINUTE", 30)
-    SCHEDULE_DAYS = os.getenv("SCHEDULE_DAYS", "mon-fri")
+    SCHEDULE_DAYS = os.getenv("SCHEDULE_DAYS", "mon-sun")
     REFRESH_ON_STARTUP = _env_bool("REFRESH_ON_STARTUP", True)
     REFRESH_COOLDOWN_SEC = _env_int("REFRESH_COOLDOWN_SEC", 60)
 
@@ -85,7 +85,7 @@ class Config:
 
     # ---- 뉴스 ----
     NEWS_LOOKBACK_HOURS = _env_int("NEWS_LOOKBACK_HOURS", 30)
-    NEWS_LOOKBACK_HOURS_MONDAY = _env_int("NEWS_LOOKBACK_HOURS_MONDAY", 78)
+    NEWS_LOOKBACK_HOURS_WEEKEND = _env_int("NEWS_LOOKBACK_HOURS_WEEKEND", 54)  # 토·일·월
     NEWS_ITEMS_SUMMARY = _env_int("NEWS_ITEMS_SUMMARY", 5)
     NEWS_ITEMS_MAJOR = _env_int("NEWS_ITEMS_MAJOR", 5)
 

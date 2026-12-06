@@ -86,6 +86,7 @@ table.econ col.c-date { width: 15%; }
 table.econ col.c-ev { width: 46%; }
 table.econ thead th:first-child { overflow: visible; }
 table.econ td { text-align: right; }
+table.econ tr.sep td { border-bottom: 0.2mm solid var(--line); }
 table.econ td:first-child, table.econ td.ev { text-align: left; }
 table.econ thead th:first-child { text-align: left; }
 

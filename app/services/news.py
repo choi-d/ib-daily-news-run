@@ -259,7 +259,7 @@ def _gather(client: HttpClient, jobs: list, workers: int) -> tuple[list[dict], l
 def collect_news(client: HttpClient, catalog: dict, cfg, now: datetime | None = None) -> dict:
     now = now or datetime.now(timezone.utc)
     kst_weekday = (now + timedelta(hours=9)).weekday()
-    hours = cfg["NEWS_LOOKBACK_HOURS_MONDAY"] if kst_weekday == 0 else cfg["NEWS_LOOKBACK_HOURS"]
+    hours = cfg["NEWS_LOOKBACK_HOURS_WEEKEND"] if kst_weekday in (5, 6, 0) else cfg["NEWS_LOOKBACK_HOURS"]
     workers = cfg["FETCH_WORKERS"]
     errors: list[str] = []
 

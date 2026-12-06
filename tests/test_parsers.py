@@ -172,3 +172,17 @@ def test_investing_search_pick():
     ]}
     assert ms.pick_investing_search(payload, "Value-up", "Korea") == 1234
     assert ms.pick_investing_search(payload, "Nothing") is None
+
+
+def test_bok_base_rate_and_level_change():
+    from app.services.econ import level_change, parse_bok_base_rate
+    html = """<table><tr><th>연도</th></tr>
+      <tr><td>2026</td><td>08월 27일</td><td>3.00</td></tr>
+      <tr><td>2026</td><td>07월 16일</td><td>2.75</td></tr>
+      <tr><td>2025</td><td>05월 29일</td><td>2.50</td></tr></table>"""
+    rows = parse_bok_base_rate(html)
+    assert rows[-1] == ("2026-08-27", 3.0)
+    info = level_change(rows)
+    assert info == {"date": "2026-08-27", "actual": 3.0, "previous": 2.75}
+    daily = [("2026-10-28", 4.25), ("2026-10-29", 4.0), ("2026-10-30", 4.0)]
+    assert level_change(daily) == {"date": "2026-10-29", "actual": 4.0, "previous": 4.25}

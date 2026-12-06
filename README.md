@@ -4,7 +4,7 @@
 기존 「IB Daily News Run」 PDF 와 동일한 A4 1페이지 레이아웃으로 보여주고, **PDF 로 다운로드**하는 Flask 프로젝트입니다.
 
 두 가지 방식으로 쓸 수 있습니다.
-- **웹페이지 링크(권장):** GitHub Actions 가 평일 07:30 에 수집 → 정적 페이지를 빌드 → GitHub Pages 에 게시. `https://<계정>.github.io/<저장소>/` 링크만 공유하면 됩니다. (서버·PC 상시 구동 불필요)
+- **웹페이지 링크(권장):** GitHub Actions 가 매일 07:30 에 수집 → 정적 페이지를 빌드 → GitHub Pages 에 게시. `https://<계정>.github.io/<저장소>/` 링크만 공유하면 됩니다. (서버·PC 상시 구동 불필요)
 - **로컬 실행:** `python run.py` 로 PC 에서 Flask 서버 실행 (수동 갱신 버튼 사용 가능)
 
 ---
@@ -13,7 +13,7 @@
 
 | 기능 | 설명 |
 |---|---|
-| 자동 갱신 | 평일 07:30(KST) 자동 수집 (APScheduler, `.env` 로 시각 변경). 앱 기동 시 오늘자 보고서가 없으면 즉시 1회 수집 |
+| 자동 갱신 | 매일 07:30(KST) 자동 수집 (APScheduler, `.env` 로 시각 변경). 앱 기동 시 오늘자 보고서가 없으면 즉시 1회 수집 |
 | 수동 갱신 | 상단 **[지금 갱신]** 버튼 (CSRF 보호 + 60초 쿨다운) |
 | 시장 지표 36종 | 종가 / 전일비 / 1D / 1W / **1M**(원본 PDF의 N/A 를 실제 계산) |
 | 국내 증시 차트 | KOSPI·KOSDAQ 6개월 이중축 라인 차트(서버 SVG – 화면/PDF 동일) |
@@ -33,7 +33,7 @@ ib_daily_news/
 ├── run.py                  # 서버 실행 (waitress 운영 / --dev 개발)
 ├── manage.py               # refresh / check-sources / seed-demo
 ├── build_site.py           # 정적 웹페이지(+PDF) 빌드 → site/
-├── .github/workflows/daily.yml  # 평일 07:30 자동 수집·GitHub Pages 게시
+├── .github/workflows/daily.yml  # 매일 07:30 자동 수집·GitHub Pages 게시
 ├── config.py               # 설정 (환경변수 .env 로 덮어쓰기)
 ├── requirements.txt
 ├── .env.example
@@ -109,7 +109,7 @@ python -m pytest -q          # 테스트
 1. 이 폴더 전체를 GitHub 저장소에 올립니다 (`.github/workflows/daily.yml` 포함).
 2. 첫 실행 후 생기는 `gh-pages` 브랜치가 게시됩니다. 링크가 열리지 않으면 **Settings → Pages → Source: Deploy from a branch → `gh-pages` / `(root)`** 로 지정하세요.
 3. **Actions** 탭 → *Daily News Run* → **Run workflow** 로 첫 실행 (약 3~5분).
-4. 완료 후 `https://<계정>.github.io/<저장소>/` 가 보고서 링크입니다. 이후 평일 07:30(KST) 자동 갱신.
+4. 완료 후 `https://<계정>.github.io/<저장소>/` 가 보고서 링크입니다. 이후 매일 07:30(KST) 자동 갱신.
 
 - 날짜별 보고서: `.../YYYY-MM-DD.html`, PDF: 페이지 상단 **PDF 다운로드** (`pdf/YYMMDD_IB_Daily_News_Run.pdf`)
 - 1W/1M 계산용 시세 히스토리는 `data/ib_daily.sqlite3` 로 저장소에 자동 커밋됩니다.
@@ -127,7 +127,8 @@ python -m pytest -q          # 테스트
 | US | Dow, Nasdaq, S&P500, 필라델피아 반도체, Russell2000, VIX | investing.com | Yahoo Finance |
 | 국내 | KOSPI, KOSDAQ | investing.com | 네이버 증권 → Yahoo |
 | 국내 | 코스피200 | investing.com | 네이버 증권 → Yahoo |
-| 국내 | 코스닥150, K-밸류업 | investing.com | 네이버 증권 (※ 아래 '확인 필요') |
+| 국내 | 코스닥150 | investing.com | 네이버 증권 |
+| 국내 | K-밸류업(코리아 밸류업) | **네이버 증권** (지수코드 `KVALUE`, investing 미제공) | – |
 | Global | STOXX50, FTSE100, 상해, 항셍, 홍콩H, Nikkei, 대만 | investing.com | Yahoo Finance |
 | 금리 | 국고채 3년 | investing.com | 한경 데이터센터 → 네이버 금융 금리 |
 | 금리 | 국고채 10년 | investing.com | 한경 데이터센터 |
@@ -137,6 +138,8 @@ python -m pytest -q          # 테스트
 | 금리 | US 2Y / 5Y / 10Y | investing.com | Yahoo(5Y·10Y) → FRED |
 | 환율 | 달러/원, 유로/원, 엔/원, 유로/달러, 달러/엔 | investing.com | Yahoo Finance |
 | 원자재 | WTI, Brent, 천연가스, 금, 구리 | investing.com | Yahoo Finance (선물) |
+| 기준금리 | 한국 기준금리 | 한국은행 홈페이지 '기준금리 추이' 표 (API 키 불필요) | – |
+| 기준금리 | 미국 기준금리(FOMC 상단) | investing.com 경제캘린더 (결정일·실제·예측·이전) | FRED `DFEDTARU` |
 | 경제지표 | CPI·PPI·PCE·ISM·NFP | investing.com 경제캘린더 | FRED (실제·이전값, 예측 없음 / ISM 제외) |
 
 - **investing.com 수집 방식:** 종목 페이지 slug → pair id 확인(캐시) → `api.investing.com` 일별 히스토리 API.
@@ -156,7 +159,7 @@ python -m pytest -q          # 테스트
 
 - IB 분류는 제목 키워드 가중치 점수로 결정합니다(`ib_categories`). 예: `유상증자`→ECM, `차환`→DCM, `청약`→IPO, `품고/인수`→M&A, `PF/리츠`→부동산. `수요예측`은 상장 관련어가 있으면 IPO, 없으면 DCM.
 - 보고서에는 분류별 1순위만, 화면 하단 **"IB Deal 전체 기사"** 에 분류별 상위 10건을 보여줍니다.
-- 수집 기간: 최근 30시간(월요일은 주말 포함 78시간).
+- 수집 기간: 최근 30시간(토·일·월요일은 54시간).
 
 ---
 
@@ -165,7 +168,7 @@ python -m pytest -q          # 테스트
 | 키 | 기본값 | 설명 |
 |---|---|---|
 | `SCHEDULE_HOUR` / `SCHEDULE_MINUTE` | 7 / 30 | 자동 갱신 시각(KST) |
-| `SCHEDULE_DAYS` | mon-fri | 실행 요일 (cron 형식) |
+| `SCHEDULE_DAYS` | mon-sun | 실행 요일 (cron 형식) |
 | `HOST` / `PORT` | 127.0.0.1 / 5000 | 사내 공유 시 `HOST=0.0.0.0` (방화벽·접근통제 필수) |
 | `ORG_NAME` / `BRAND_MARK` / `BRAND_NAME` | IB Daily News Run / CMD / Capital Markets Daily | 보고서 상단 표기 |
 | `CHROME_EXECUTABLE` | (없음) | Playwright Chromium 대신 설치된 Chrome 경로 사용 시 |
@@ -193,7 +196,7 @@ python -m pytest -q          # 테스트
 파서·계산·화면·PDF 는 테스트로 검증했지만, 다음은 설치 후 `python manage.py check-sources` 로 확인해 주세요.
 
 1. **investing.com**: 비공식 API라 Cloudflare 정책 변경 시 차단될 수 있습니다. 차단돼도 Yahoo/네이버/한경 데이터센터/FRED 로 자동 폴백합니다.
-2. **코스닥150 · K-밸류업**: investing slug(`indices/kosdaq-150`, `indices/korea-value-up`)와 네이버 지수코드는 추정값입니다. FAIL 이면 investing.com 에서 해당 지수 페이지를 열어 주소의 경로를 `indicators.json` 의 `slug` 에 넣어 주세요.
+2. **K-밸류업**: investing.com 에는 해당 지수가 없어 네이버 증권(`KVALUE`)만 사용합니다.
 3. **한경 데이터센터·네이버 금리 페이지**: HTML 구조 변경 시 파싱이 실패할 수 있습니다(공식 API 아님).
 4. **언론사 RSS 주소/기사 URL 패턴**(특히 더벨·IB토마토·딜사이트·뉴스톰): 사이트 개편 시 바뀔 수 있습니다. 실패해도 Google News `site:` 검색으로 폴백됩니다.
 5. 뉴스·지표 데이터의 저작권은 각 제공처에 있습니다. 사내 참고용으로 사용하시고, 각 사이트 이용약관을 확인하세요.

@@ -111,18 +111,71 @@ def pick_event(rows: list[dict], pattern: str, today: date) -> dict | None:
 def _fmt_fred(value: float, transform: str) -> str:
     if transform == "diff":
         return f"{value:,.0f}K"
+    if transform == "level":
+        return f"{value:.2f}%"
     return f"{value:.1f}%"
+
+
+def level_change(series: list[tuple[str, float]]) -> dict | None:
+    """정책금리처럼 계단형 시계열 → 현재값·직전값·변경일."""
+    if not series:
+        return None
+    cur_d, cur = series[-1]
+    change_d, prev = series[0][0], None
+    for d, v in reversed(series):
+        if v != cur:
+            prev = v
+            break
+        change_d = d
+    return {"date": change_d, "actual": cur, "previous": prev}
+
+
+BOK_RATE_URL = "https://www.bok.or.kr/portal/singl/baseRate/list.do"
+_KR_MD = re.compile(r"(\d{1,2})\s*월\s*(\d{1,2})\s*일")
+
+
+def parse_bok_base_rate(html: str) -> list[tuple[str, float]]:
+    """한국은행 홈페이지 '기준금리 추이' 표 → [(변경일, 금리)] 오름차순."""
+    soup = BeautifulSoup(html, "lxml")
+    out: list[tuple[str, float]] = []
+    for tr in soup.find_all("tr"):
+        cells = [td.get_text(" ", strip=True) for td in tr.find_all("td")]
+        if len(cells) < 3:
+            continue
+        ym = re.fullmatch(r"(\d{4})", cells[0])
+        md = _KR_MD.search(cells[1])
+        rate = ms.to_float(cells[2])
+        if ym and md and rate is not None and 0 <= rate < 30:
+            out.append((f"{ym.group(1)}-{int(md.group(1)):02d}-{int(md.group(2)):02d}", rate))
+    return sorted(set(out))
+
+
+def bok_event(client: HttpClient) -> dict | None:
+    html = client.get_text(BOK_RATE_URL, params={"dataSeCd": "01", "menuNo": "200643"})
+    info = level_change(parse_bok_base_rate(html))
+    if not info:
+        raise FetchError("한국은행 기준금리 표를 찾지 못했습니다")
+    return {"date": info["date"], "actual": f"{info['actual']:.2f}%",
+            "forecast": None, "previous": f"{info['previous']:.2f}%" if info["previous"] is not None else None,
+            "status": "released", "source": "bok.or.kr"}
 
 
 def fred_event(client: HttpClient, ev: dict) -> dict | None:
     spec = ev.get("fred")
     if not spec:
         return None
-    series = ms.fetch_fred(client, spec["series"], 800)
+    tr = spec["transform"]
+    series = ms.fetch_fred(client, spec["series"], 1500 if tr == "level" else 800)
+    if tr == "level":
+        info = level_change(series)
+        if not info:
+            return None
+        return {"date": info["date"], "actual": _fmt_fred(info["actual"], tr), "forecast": None,
+                "previous": _fmt_fred(info["previous"], tr) if info["previous"] is not None else None,
+                "status": "released", "source": "fred"}
     if len(series) < 14:
         return None
     vals = [v for _, v in series]
-    tr = spec["transform"]
 
     def at(i: int) -> float:
         if tr == "yoy":
@@ -149,7 +202,7 @@ def collect_econ(client: HttpClient, catalog: dict, today: date | None = None) -
     errors: list[str] = []
     rows: list[dict] = []
     try:
-        rows = fetch_investing_calendar(client, today - timedelta(days=45), today + timedelta(days=14))
+        rows = fetch_investing_calendar(client, today - timedelta(days=60), today + timedelta(days=14))
         log.info("[지표] investing 캘린더 %d건", len(rows))
     except Exception as exc:
         errors.append(f"investing 캘린더: {exc}")
@@ -157,10 +210,18 @@ def collect_econ(client: HttpClient, catalog: dict, today: date | None = None) -
 
     out: list[dict] = []
     for ev in events:
-        item = pick_event(rows, ev["investing_pattern"], today) if rows else None
-        if item:
-            item["source"] = "investing"
-        else:
+        item = None
+        if ev.get("bok"):
+            try:
+                item = bok_event(client)
+            except Exception as exc:
+                errors.append(f"한국은행 기준금리: {exc}")
+                log.warning("[지표] 한국은행 기준금리 실패: %s", exc)
+        elif rows and ev.get("investing_pattern"):
+            item = pick_event(rows, ev["investing_pattern"], today)
+            if item:
+                item["source"] = "investing"
+        if not item and not ev.get("bok"):
             try:
                 item = fred_event(client, ev)
             except Exception as exc:
