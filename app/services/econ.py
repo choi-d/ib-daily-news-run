@@ -150,14 +150,104 @@ def parse_bok_base_rate(html: str) -> list[tuple[str, float]]:
     return sorted(set(out))
 
 
-def bok_event(client: HttpClient) -> dict | None:
+BOK_MTG_URL = "https://www.bok.or.kr/portal/singl/crncyPolicyDrcMtg/listYear.do"
+FOMC_URL = "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
+_MONTHS = {m: i for i, m in enumerate(
+    ["january", "february", "march", "april", "may", "june", "july", "august",
+     "september", "october", "november", "december"], start=1)}
+
+
+def parse_bok_meetings(html: str, year: int) -> list[str]:
+    """한국은행 '통화정책방향 결정회의 일정' 표 → 회의일 목록."""
+    out = []
+    for th in BeautifulSoup(html, "lxml").select("table th[scope=row]"):
+        m = _KR_MD.search(th.get_text(" ", strip=True))
+        if m:
+            out.append(f"{year}-{int(m.group(1)):02d}-{int(m.group(2)):02d}")
+    return sorted(set(out))
+
+
+def parse_fomc_dates(html: str) -> list[str]:
+    """연준 FOMC 일정 페이지 → 결정(회의 마지막)일 목록."""
+    soup = BeautifulSoup(html, "lxml")
+    out = []
+    for head in soup.find_all(string=re.compile(r"(\d{4}) FOMC Meetings")):
+        year = int(re.search(r"(\d{4})", head).group(1))
+        panel = head.find_parent("div", class_=re.compile("panel")) or head.find_parent("div")
+        if panel is None:
+            continue
+        panel = panel.find_parent("div", class_=re.compile("panel")) or panel
+        for row in panel.select("div.fomc-meeting"):
+            mon = row.select_one(".fomc-meeting__month")
+            day = row.select_one(".fomc-meeting__date")
+            if not mon or not day:
+                continue
+            mon_txt = mon.get_text(" ", strip=True).split("/")[-1].strip().lower()
+            days = re.findall(r"\d{1,2}", day.get_text(" ", strip=True))
+            if mon_txt not in _MONTHS or not days:
+                continue
+            m = _MONTHS[mon_txt]
+            # "Apr/May 30-1" 처럼 월이 걸치면 마지막 월·마지막 날짜가 결정일
+            out.append(f"{year}-{m:02d}-{int(days[-1]):02d}")
+    return sorted(set(out))
+
+
+def _next_after(dates: list[str], today: date) -> str | None:
+    t = today.isoformat()
+    return next((d for d in dates if d >= t), None)
+
+
+def bok_policy(client: HttpClient, today: date) -> dict:
     html = client.get_text(BOK_RATE_URL, params={"dataSeCd": "01", "menuNo": "200643"})
     info = level_change(parse_bok_base_rate(html))
     if not info:
         raise FetchError("한국은행 기준금리 표를 찾지 못했습니다")
-    return {"date": info["date"], "actual": f"{info['actual']:.2f}%",
-            "forecast": None, "previous": f"{info['previous']:.2f}%" if info["previous"] is not None else None,
-            "status": "released", "source": "bok.or.kr"}
+    meetings: list[str] = []
+    for y in (today.year, today.year + 1):
+        try:
+            mh = client.get_text(BOK_MTG_URL, params={"mtgSe": "A", "menuNo": "200755", "pYear": y})
+            meetings += parse_bok_meetings(mh, y)
+        except FetchError as exc:
+            log.info("한국은행 회의일정(%s) 조회 실패: %s", y, exc)
+    return {"date": _next_after(sorted(meetings), today), "last_date": info["date"],
+            "actual": f"{info['actual']:.2f}%", "forecast": None,
+            "previous": f"{info['previous']:.2f}%" if info["previous"] is not None else None,
+            "status": "policy", "source": "bok.or.kr"}
+
+
+def fed_policy(client: HttpClient, ev: dict, rows: list[dict], today: date) -> dict:
+    """현재·직전 금리: FRED(DFEDTARU) → investing 최근 결정. 다음 회의: 연준 홈페이지 → investing."""
+    out = {"date": None, "last_date": None, "actual": None, "forecast": None, "previous": None,
+           "status": "policy", "source": None}
+    rx = re.compile(ev["investing_pattern"], re.I)
+    fed_rows = sorted((r for r in rows if rx.search(r["name"])), key=lambda r: r["date"])
+    try:
+        info = level_change(ms.fetch_fred(client, ev["fred"]["series"], 1500))
+        if info:
+            out.update(last_date=info["date"], actual=f"{info['actual']:.2f}%",
+                       previous=f"{info['previous']:.2f}%" if info["previous"] is not None else None,
+                       source="fred")
+    except Exception as exc:
+        log.info("FRED 정책금리 실패 → investing 사용: %s", exc)
+    if out["actual"] is None:
+        done = [r for r in fed_rows if r["actual"]]
+        if done:
+            out.update(last_date=done[-1]["date"], actual=done[-1]["actual"],
+                       previous=done[-1]["previous"], source="investing")
+    try:
+        out["date"] = _next_after(parse_fomc_dates(client.get_text(FOMC_URL)), today)
+    except Exception as exc:
+        log.info("연준 FOMC 일정 조회 실패: %s", exc)
+    upcoming = [r for r in fed_rows if r["date"] >= today.isoformat() and not r["actual"]]
+    if upcoming:
+        out["date"] = out["date"] or upcoming[0]["date"]
+        if upcoming[0]["date"] == out["date"]:
+            out["forecast"] = upcoming[0]["forecast"]
+    if out["actual"] is None and out["date"] is None:
+        raise FetchError("미국 기준금리 데이터 없음")
+    if out["source"] is None:
+        out["source"] = "federalreserve.gov"
+    return out
 
 
 def fred_event(client: HttpClient, ev: dict) -> dict | None:
@@ -211,17 +301,17 @@ def collect_econ(client: HttpClient, catalog: dict, today: date | None = None) -
     out: list[dict] = []
     for ev in events:
         item = None
-        if ev.get("bok"):
+        if ev.get("policy"):
             try:
-                item = bok_event(client)
+                item = bok_policy(client, today) if ev["policy"] == "bok" else fed_policy(client, ev, rows, today)
             except Exception as exc:
-                errors.append(f"한국은행 기준금리: {exc}")
-                log.warning("[지표] 한국은행 기준금리 실패: %s", exc)
+                errors.append(f"{ev['name']}: {exc}")
+                log.warning("[지표] %s 실패: %s", ev["name"], exc)
         elif rows and ev.get("investing_pattern"):
             item = pick_event(rows, ev["investing_pattern"], today)
             if item:
                 item["source"] = "investing"
-        if not item and not ev.get("bok"):
+        if not item and not ev.get("policy"):
             try:
                 item = fred_event(client, ev)
             except Exception as exc:
@@ -232,6 +322,6 @@ def collect_econ(client: HttpClient, catalog: dict, today: date | None = None) -
                 "forecast": None, "previous": None, "status": "na", "source": None}
         if item:
             base.update({k: item.get(k) for k in ("date", "actual", "forecast", "previous",
-                                                    "status", "source", "ref_month")})
+                                                    "status", "source", "ref_month", "last_date")})
         out.append(base)
     return out, errors

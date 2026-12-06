@@ -138,8 +138,8 @@ python -m pytest -q          # 테스트
 | 금리 | US 2Y / 5Y / 10Y | investing.com | Yahoo(5Y·10Y) → FRED |
 | 환율 | 달러/원, 유로/원, 엔/원, 유로/달러, 달러/엔 | investing.com | Yahoo Finance |
 | 원자재 | WTI, Brent, 천연가스, 금, 구리 | investing.com | Yahoo Finance (선물) |
-| 기준금리 | 한국 기준금리 | 한국은행 홈페이지 '기준금리 추이' 표 (API 키 불필요) | – |
-| 기준금리 | 미국 기준금리(FOMC 상단) | investing.com 경제캘린더 (결정일·실제·예측·이전) | FRED `DFEDTARU` |
+| 기준금리 | 한국 기준금리 (+다음 금통위 일정) | 한국은행 홈페이지 기준금리 추이·결정회의 일정 표 (API 키 불필요) | – |
+| 기준금리 | 미국 기준금리(상단, +다음 FOMC 일정) | 금리: FRED `DFEDTARU` / 일정: 연준 홈페이지 / 예측: investing.com | investing.com 경제캘린더 |
 | 경제지표 | CPI·PPI·PCE·ISM·NFP | investing.com 경제캘린더 | FRED (실제·이전값, 예측 없음 / ISM 제외) |
 
 - **investing.com 수집 방식:** 종목 페이지 slug → pair id 확인(캐시) → `api.investing.com` 일별 히스토리 API.

@@ -27,8 +27,8 @@
         <thead><tr><th>Upcoming</th><th></th><th>실제</th><th>예측</th><th>이전</th></tr></thead>
         <tbody>
         {% for e in vm.econ %}
-          <tr title="출처: {{ e.source or '없음' }}"{% if e.key == 'FED' %} class="sep"{% endif %}>
-            <td>{% if e.ref_month %}{{ e.ref_month }}월분{% else %}{{ e.date|md }}{% endif %}</td>
+          <tr title="출처: {{ e.source or '없음' }}{% if e.last_date %} · 최근 결정 {{ e.last_date|md }}{% endif %}"{% if e.key == 'FED' %} class="sep"{% endif %}>
+            <td>{% if e.ref_month %}{{ e.ref_month }}월분{% elif e.status == 'policy' and not e.date %}미정{% else %}{{ e.date|md }}{% endif %}</td>
             <td class="ev">{{ e.name }}</td>
             <td>{{ e.actual or '-' }}</td>
             <td>{{ e.forecast or '-' }}</td>

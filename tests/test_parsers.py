@@ -186,3 +186,22 @@ def test_bok_base_rate_and_level_change():
     assert info == {"date": "2026-08-27", "actual": 3.0, "previous": 2.75}
     daily = [("2026-10-28", 4.25), ("2026-10-29", 4.0), ("2026-10-30", 4.0)]
     assert level_change(daily) == {"date": "2026-10-29", "actual": 4.0, "previous": 4.25}
+
+
+def test_fomc_and_bok_schedule():
+    from app.services.econ import _next_after, parse_bok_meetings, parse_fomc_dates
+    html = """<div class="panel panel-default"><div class="panel-heading"><h4><a>2026 FOMC Meetings</a></h4></div>
+      <div class="row fomc-meeting"><div class="fomc-meeting__month col-xs-5"><strong>October</strong></div>
+        <div class="fomc-meeting__date col-xs-4">27-28</div></div>
+      <div class="fomc-meeting--shaded row fomc-meeting"><div class="fomc-meeting--shaded fomc-meeting__month"><strong>December</strong></div>
+        <div class="fomc-meeting__date">8-9*</div></div></div>
+      <div class="panel panel-default"><div class="panel-heading"><h4><a>2027 FOMC Meetings</a></h4></div>
+      <div class="row fomc-meeting"><div class="fomc-meeting__month"><strong>Apr/May</strong></div>
+        <div class="fomc-meeting__date">30-1</div></div></div>"""
+    dates = parse_fomc_dates(html)
+    assert dates == ["2026-10-28", "2026-12-09", "2027-05-01"]
+    assert _next_after(dates, date(2026, 12, 7)) == "2026-12-09"
+    bok = """<table id="tableId"><tbody><tr><th scope="row">10월 22일(목)</th><td></td></tr>
+      <tr><th scope="row">11월 26일(목)</th><td></td></tr></tbody></table>"""
+    assert parse_bok_meetings(bok, 2026) == ["2026-10-22", "2026-11-26"]
+    assert _next_after(parse_bok_meetings(bok, 2026), date(2026, 12, 7)) is None
