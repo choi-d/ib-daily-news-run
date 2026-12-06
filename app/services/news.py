@@ -262,6 +262,10 @@ def collect_news(client: HttpClient, catalog: dict, cfg, now: datetime | None = 
     hours = cfg["NEWS_LOOKBACK_HOURS_WEEKEND"] if kst_weekday in (5, 6, 0) else cfg["NEWS_LOOKBACK_HOURS"]
     workers = cfg["FETCH_WORKERS"]
     errors: list[str] = []
+    excl = [re.compile(x) for x in catalog.get("exclude_patterns", [])]
+
+    def keep(items: list[dict]) -> list[dict]:
+        return [i for i in items if not any(rx.search(i["title"]) for rx in excl)]
 
     # ---- 1) IB Deal ----
     ib_jobs = [(lambda c, s, _n: fetch_ib_source(c, s), (s, s["name"])) for s in catalog["ib_sources"]]
@@ -269,7 +273,7 @@ def collect_news(client: HttpClient, catalog: dict, cfg, now: datetime | None = 
                 for q in catalog.get("ib_keyword_queries", [])]
     ib_items, errs = _gather(client, ib_jobs, workers)
     errors += errs
-    ib_items = dedupe(sorted(filter_recent(ib_items, hours, now),
+    ib_items = dedupe(sorted(keep(filter_recent(ib_items, hours, now)),
                              key=lambda i: (-i.get("priority", 0), -_recency(i, hours, now))))
     clf = Classifier(catalog["ib_categories"])
     ib: dict[str, list[dict]] = {c["key"]: [] for c in catalog["ib_categories"]}
@@ -292,7 +296,7 @@ def collect_news(client: HttpClient, catalog: dict, cfg, now: datetime | None = 
     mk_items, errs = _gather(client, jobs, workers)
     errors += errs
     must = ms.get("must_contain", [])
-    mk_items = [i for i in filter_recent(mk_items, hours, now) if any(k in i["title"] for k in must)]
+    mk_items = [i for i in keep(filter_recent(mk_items, hours, now)) if any(k in i["title"] for k in must)]
     mk_items.sort(key=lambda i: -_recency(i, hours, now))
     summary = dedupe(mk_items)
     summary.sort(key=lambda i: -(i.get("coverage", 1) * 0.5 + _recency(i, hours, now) * 2))
@@ -306,7 +310,7 @@ def collect_news(client: HttpClient, catalog: dict, cfg, now: datetime | None = 
     mj_items, errs = _gather(client, jobs, workers)
     errors += errs
     boost = mj.get("boost", [])
-    mj_items = filter_recent(mj_items, hours, now)
+    mj_items = keep(filter_recent(mj_items, hours, now))
     mj_items.sort(key=lambda i: -_recency(i, hours, now))
     major = dedupe(mj_items)
     used = [_bigrams(i["title"]) for i in summary[: cfg["NEWS_ITEMS_SUMMARY"]]]
