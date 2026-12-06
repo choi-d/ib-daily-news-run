@@ -78,15 +78,43 @@ def parse_investing_pair_id(html: str) -> int | None:
     return None
 
 
-def investing_pair_id(client: HttpClient, slug: str, hint: int | None) -> int:
+INVESTING_SEARCH = "https://api.investing.com/api/search/v2/search"
+
+
+def pick_investing_search(payload, query: str, country: str | None = None) -> int | None:
+    """검색 결과에서 지수(Index) 중 이름이 query 를 포함하는 첫 항목의 id."""
+    q = query.lower()
+    for item in (payload or {}).get("quotes") or []:
+        desc = f"{item.get('description', '')} {item.get('symbol', '')}".lower()
+        if q not in desc:
+            continue
+        if country and country.lower() not in str(item.get("flag", "")).lower() + \
+                str(item.get("exchange", "")).lower() + desc:
+            continue
+        if str(item.get("type", "")).lower().startswith("ind") and str(item.get("id", "")).isdigit():
+            return int(item["id"])
+    return None
+
+
+def investing_pair_id(client: HttpClient, src: dict) -> int:
+    slug = src["slug"]
     cache_key = f"investing_pid:{slug}"
     cached = db.meta_get(cache_key)
     if cached and cached.isdigit():
         return int(cached)
-    if hint:
-        return int(hint)
-    html = client.get_text(f"{INVESTING_WEB}/{slug}", impersonate=True)
-    pid = parse_investing_pair_id(html)
+    if src.get("pair_id"):
+        return int(src["pair_id"])
+    pid = None
+    try:
+        pid = parse_investing_pair_id(client.get_text(f"{INVESTING_WEB}/{slug}", impersonate=True))
+    except FetchError as exc:
+        if not src.get("search"):
+            raise
+        log.info("investing 페이지 조회 실패(%s) → 검색으로 재시도: %s", slug, exc)
+    if not pid and src.get("search"):
+        data = client.get_json(INVESTING_SEARCH, params={"q": src["search"]}, impersonate=True,
+                               headers={"domain-id": "www", "Origin": INVESTING_WEB})
+        pid = pick_investing_search(data, src["search"], src.get("search_country"))
     if not pid:
         raise FetchError(f"investing pair id 해석 실패: {slug}")
     db.meta_set(cache_key, str(pid))
@@ -114,7 +142,7 @@ def parse_investing_history(payload) -> Series:
 
 
 def fetch_investing(client: HttpClient, src: dict, days: int) -> Series:
-    pid = investing_pair_id(client, src["slug"], src.get("pair_id"))
+    pid = investing_pair_id(client, src)
     end = date.today() + timedelta(days=1)
     start = end - timedelta(days=days)
     url = INVESTING_API.format(pid=pid)

@@ -25,7 +25,7 @@
       {"type": "investing", "slug": "indices/smallcap-2000", "pair_id": 170},
       {"type": "yahoo", "symbol": "^RUT"}]},
     {"key": "VIX", "name": "VIX", "group": "us_stock", "decimals": 2, "sources": [
-      {"type": "investing", "slug": "indices/volatility-s-p-500", "pair_id": 44336},
+      {"type": "investing", "slug": "indices/volatility-s-p-500"},
       {"type": "yahoo", "symbol": "^VIX"}]},
 
     {"key": "KOSPI", "name": "KOSPI", "group": "kr_stock", "decimals": 2, "sources": [
@@ -44,7 +44,7 @@
       {"type": "investing", "slug": "indices/kosdaq-150"},
       {"type": "naver", "codes": ["KQ150", "KOSDAQ150"]}]},
     {"key": "KVALUEUP", "name": "K-밸류업", "group": "kr_stock", "decimals": 2, "sources": [
-      {"type": "investing", "slug": "indices/korea-value-up"},
+      {"type": "investing", "slug": "indices/korea-value-up", "search": "Value-up", "search_country": "Korea"},
       {"type": "naver", "codes": ["KVALUEUP", "KVU", "KRXVALUEUP"]}]},
 
     {"key": "SX5E", "name": "STOXX 50", "group": "global_stock", "decimals": 2, "sources": [
@@ -66,7 +66,7 @@
       {"type": "investing", "slug": "indices/japan-ni225", "pair_id": 178},
       {"type": "yahoo", "symbol": "^N225"}]},
     {"key": "TWII", "name": "대만", "group": "global_stock", "decimals": 2, "sources": [
-      {"type": "investing", "slug": "indices/taiwan-weighted", "pair_id": 38803},
+      {"type": "investing", "slug": "indices/taiwan-weighted"},
       {"type": "yahoo", "symbol": "^TWII"}]},
 
     {"key": "KTB2Y", "name": "국고채2년", "group": "fixed_income", "decimals": 3, "kind": "yield", "sources": [

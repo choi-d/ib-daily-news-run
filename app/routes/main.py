@@ -25,6 +25,7 @@ _DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 _last_manual = {"t": 0.0}
 
 IB_ORDER = ["ECM", "DCM", "IPO", "M&A", "부동산"]
+_ROW_FIELDS = ("close", "chg", "d1", "w1", "m1", "as_of", "stale", "source", "kind", "decimals")
 
 
 def _valid_date(s: str) -> str:
@@ -49,10 +50,15 @@ def _view_model(report_date: str) -> dict | None:
     news = payload.get("news") or {}
     ib = news.get("ib") or {}
     ib_rows = [(k, (ib.get(k) or [None])[0]) for k in IB_ORDER]
+    groups = payload.get("groups") or {}
+    for rows in groups.values():  # 일부 값이 빠진 행도 안전하게 표시
+        for r in rows:
+            for f in _ROW_FIELDS:
+                r.setdefault(f, None)
     return {
         "p": payload,
         "updated_at": updated_at,
-        "groups": payload.get("groups") or {},
+        "groups": groups,
         "chart_svg": chart_svg,
         "summary": (news.get("summary") or [])[: cfg["NEWS_ITEMS_SUMMARY"]],
         "major": (news.get("major") or [])[: cfg["NEWS_ITEMS_MAJOR"]],

@@ -41,7 +41,8 @@ def compute_stats(series: list[tuple[str, float]], today: date | None = None,
                   stale_days: int = 6) -> dict:
     """종가/전일비/1D/1W/1M 계산. series 는 날짜 오름차순."""
     if not series:
-        return {"close": None}
+        return {"close": None, "as_of": None, "chg": None, "d1": None, "w1": None, "m1": None,
+                "stale": False}
     dates = [d for d, _ in series]
     values = [v for _, v in series]
     last_d, last_v = dates[-1], values[-1]

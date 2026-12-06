@@ -7,7 +7,9 @@ def _seed(day="2026-11-19"):
     db.save_snapshot(day, {
         "report_date": day, "generated_at": day + "T07:30+09:00",
         "groups": {"us_stock": [{"key": "DJI", "name": "Dow Jones", "close": 1.0, "chg": -0.5, "d1": -1.0,
-                                  "w1": None, "m1": None, "decimals": 2, "kind": "price", "source": "t"}]},
+                                  "w1": None, "m1": None, "decimals": 2, "kind": "price", "source": "t"},
+                                 {"key": "X", "name": "없는지표", "close": None, "decimals": 2, "kind": "price",
+                                  "source": None}]},
         "chart": {"KOSPI": [["2026-10-01", 4000.0], ["2026-11-18", 4968.0]]},
         "econ": [], "diagnostics": {},
         "news": {"summary": [{"title": "<script>alert(1)</script>", "url": "https://a.com/x", "source": "s"}],

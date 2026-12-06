@@ -84,7 +84,8 @@ def test_compute_stats():
     assert round(st["m1"], 4) == 26.0
     assert st["stale"] is False
     assert compute_stats([("2026-11-18", 1.0)])["w1"] is None
-    assert compute_stats([])["close"] is None
+    empty = compute_stats([])
+    assert empty["close"] is None and empty["chg"] is None and empty["m1"] is None
 
 
 def test_calendar_parse_and_pick():
@@ -162,3 +163,12 @@ def test_filters():
     assert fmt_chg(-561.64) == "-561.64" and fmt_chg(9.9) == "+9.90" and fmt_chg(-0.001) == "0.00"
     assert fmt_pct(None) == "N/A" and fmt_pct(0.42) == "+0.42%"
     assert sign_class(-1) == "down" and sign_class(0) == "flat" and sign_class(None) == "flat"
+
+
+def test_investing_search_pick():
+    payload = {"quotes": [
+        {"id": 1, "description": "KODEX Korea Value-up ETF", "type": "ETF", "flag": "South_Korea"},
+        {"id": 1234, "description": "Korea Value-up", "type": "Index", "flag": "South_Korea"},
+    ]}
+    assert ms.pick_investing_search(payload, "Value-up", "Korea") == 1234
+    assert ms.pick_investing_search(payload, "Nothing") is None
