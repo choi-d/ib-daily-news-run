@@ -1,0 +1,64 @@
+# 평일 07:30(KST) 자동 수집 → 정적 페이지 빌드 → GitHub Pages 게시
+name: Daily News Run
+
+on:
+  schedule:
+    - cron: "30 22 * * 0-4"   # UTC 일~목 22:30 = KST 월~금 07:30 (GitHub 사정으로 수~수십 분 지연될 수 있음)
+  workflow_dispatch: {}       # Actions 탭에서 'Run workflow' 로 수동 갱신
+
+permissions:
+  contents: write   # 시세 히스토리 DB 커밋
+  pages: write
+  id-token: write
+
+concurrency:
+  group: daily-news-run
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk > /dev/null
+          pip install -r requirements.txt
+          python -m playwright install --with-deps chromium
+
+      - name: Collect & build site
+        env:
+          TZ: Asia/Seoul
+          SCHEDULER_ENABLED: "false"
+          REFRESH_ON_STARTUP: "false"
+        run: |
+          set +e
+          python build_site.py --out site
+          code=$?
+          # 2 = 일부 PDF 생성 실패(페이지는 정상) → 게시는 계속
+          if [ $code -ne 0 ] && [ $code -ne 2 ]; then exit $code; fi
+
+      - name: Save history DB
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f data/ib_daily.sqlite3
+          git diff --cached --quiet || git commit -m "data: $(date +%F) snapshot"
+          git push || echo "DB push skipped"
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4

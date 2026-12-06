@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}{{ vm.p.report_date }} · IB Daily News Run{% endblock %}
+
+{% block body %}
+<header class="toolbar no-print">
+  <div class="tb-inner">
+    <div class="tb-brand"><span class="tb-mark">{{ config.BRAND_MARK }}</span><span>IB Daily News Run</span></div>
+    <div class="tb-controls">
+      <label class="sr-only" for="date-select">보고서 일자</label>
+      <select id="date-select" class="tb-select" aria-label="보고서 일자">
+        {% for d in dates %}<option value="{{ d }}{% if static_mode %}.html{% endif %}"{% if d == vm.p.report_date %} selected{% endif %}>{{ d }}</option>{% endfor %}
+      </select>
+      {% if not static_mode %}
+      <button type="button" class="btn btn-ghost" id="btn-refresh">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>지금 갱신</span></button>
+      {% endif %}
+      {% set dl_icon %}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 21h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>{% endset %}
+      {% if static_mode %}
+      <a class="btn btn-primary" href="pdf/{{ vm.p.report_date[2:]|replace('-', '') }}_IB_Daily_News_Run.pdf" download="{{ vm.p.report_date[2:]|replace('-', '') }}_IB Daily News Run.pdf">{{ dl_icon }}<span>PDF 다운로드</span></a>
+      {% else %}
+      <button type="button" class="btn btn-primary" id="btn-pdf" data-date="{{ vm.p.report_date }}">{{ dl_icon }}<span>PDF 다운로드</span></button>
+      {% endif %}
+    </div>
+  </div>
+  <div class="tb-status" id="status-line" aria-live="polite">
+    데이터 갱신 {{ vm.updated_at|kst }} KST{% if static_mode %} · 평일 07:30 자동 갱신{% elif next_run %} · 다음 자동 갱신 {{ next_run|kst }}{% endif %}
+  </div>
+</header>
+<main class="stage">
+
+{% include "_sheet.html" %}
+
+
+<section class="extras no-print">
+  <details open>
+    <summary>IB Deal 전체 기사 <small>(분류별 상위 10건 · 보고서에는 1순위만 표시)</small></summary>
+    <div class="deal-cols">
+      {% for cat, items in vm.ib_all %}
+      <div class="deal-col">
+        <h3>{{ cat }} <span class="count">{{ items|length }}</span></h3>
+        <ol>
+          {% for it in items %}
+          <li><a href="{{ it.url }}" target="_blank" rel="noopener noreferrer nofollow">{{ it.title }}</a><span class="src">{{ it.source }}</span></li>
+          {% else %}<li class="muted">없음</li>{% endfor %}
+        </ol>
+      </div>
+      {% endfor %}
+    </div>
+  </details>
+  <details>
+    <summary>추가 시황·주요 뉴스 후보</summary>
+    <div class="deal-cols two">
+      <div class="deal-col"><h3>시황</h3><ol>{% for it in vm.summary_more %}<li><a href="{{ it.url }}" target="_blank" rel="noopener noreferrer nofollow">{{ it.title }}</a><span class="src">{{ it.source }}</span></li>{% else %}<li class="muted">없음</li>{% endfor %}</ol></div>
+      <div class="deal-col"><h3>주요 News</h3><ol>{% for it in vm.major_more %}<li><a href="{{ it.url }}" target="_blank" rel="noopener noreferrer nofollow">{{ it.title }}</a><span class="src">{{ it.source }}</span></li>{% else %}<li class="muted">없음</li>{% endfor %}</ol></div>
+    </div>
+  </details>
+  <details>
+    <summary>데이터 수집 진단 <small>(실패 소스 · 자동 폴백 결과)</small></summary>
+    <div class="diag">
+      {% set me = vm.diag.get('market_errors') or {} %}
+      <h3>시세 – 모든 소스 실패 지표 {{ me|length }}건</h3>
+      {% if me %}<ul>{% for k, errs in me.items() %}<li><b>{{ k }}</b>: {{ errs|join(' / ') }}</li>{% endfor %}</ul>{% else %}<p class="muted">없음</p>{% endif %}
+      <h3>경제지표</h3>
+      {% if vm.diag.get('econ_errors') %}<ul>{% for e in vm.diag.econ_errors %}<li>{{ e }}</li>{% endfor %}</ul>{% else %}<p class="muted">없음</p>{% endif %}
+      <h3>뉴스 (폴백 처리된 소스)</h3>
+      {% if vm.diag.get('news_errors') %}<ul>{% for e in vm.diag.news_errors %}<li>{{ e }}</li>{% endfor %}</ul>{% else %}<p class="muted">없음</p>{% endif %}
+    </div>
+  </details>
+</section>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+{% endblock %}

@@ -1,0 +1,115 @@
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
+/* =========================================================
+   IB Daily News Run – A4 리포트 시트 (화면 · PDF 공용)
+   한국 시장 관례: 상승=빨강, 하락=파랑
+   ========================================================= */
+:root {
+  --navy-900: #0d1f4f;
+  --navy-800: #14307a;
+  --navy-600: #2b4fa6;
+  --navy-100: #e8eef9;
+  --navy-050: #f4f7fc;
+  --sky: #8fb0e3;
+  --ink: #1b2232;
+  --ink-2: #4a5468;
+  --line: #d9dfeb;
+  --up: #e0261b;
+  --down: #1f49d6;
+  --font: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Malgun Gothic",
+          "맑은 고딕", "Apple SD Gothic Neo", "Noto Sans KR", "Segoe UI", sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; font-family: var(--font); color: var(--ink); }
+a { color: inherit; text-decoration: none; }
+
+.sheet {
+  width: 210mm; min-height: 297mm; margin: 0 auto; background: #fff;
+  padding: 8mm 9mm 7mm; font-size: 8.2pt; line-height: 1.32;
+  display: flex; flex-direction: column;
+  font-variant-numeric: tabular-nums;
+}
+.sheet-top {
+  display: flex; justify-content: space-between; align-items: flex-end;
+  font-size: 8.4pt; padding-bottom: 1.6mm; border-bottom: 0.35mm solid var(--ink);
+}
+.sheet-top .accent { color: var(--navy-600); }
+.sheet-top .bar { margin: 0 1.6mm; color: var(--ink-2); }
+.band {
+  margin-top: 3mm; height: 11mm; display: flex; align-items: center; justify-content: space-between;
+  padding: 0 4mm; color: #fff;
+  background: linear-gradient(100deg, var(--navy-900) 0%, var(--navy-800) 55%, #1d3f94 100%);
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+.band-brand { display: flex; align-items: baseline; gap: 2.2mm; }
+.band-brand .mark { font-family: "Times New Roman", Georgia, serif; font-size: 15pt; letter-spacing: .3mm; }
+.band-brand .name { font-size: 12.5pt; font-weight: 700; letter-spacing: .2mm; }
+.band-title { font-size: 11pt; font-weight: 800; letter-spacing: .1mm; }
+
+.grid {
+  display: grid; grid-template-columns: 1fr 1fr; column-gap: 6mm; row-gap: 3.2mm;
+  margin-top: 3.5mm; flex: 1; align-content: start;
+}
+.cell { min-width: 0; }
+.span2 { grid-column: 1 / -1; }
+.cell h2 {
+  margin: 0 0 1.4mm; padding: .8mm 1.6mm; font-size: 8.6pt; font-weight: 700; color: var(--navy-800);
+  background: var(--navy-100); border-bottom: 0.3mm solid var(--navy-800);
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+.cell h2::before { content: "▪ "; }
+.cell h2.mt { margin-top: 2.2mm; }
+
+ul.news { list-style: none; margin: 0; padding: 0 0 0 .6mm; }
+ul.news li { padding: 1.05mm 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+ul.news li a:hover { color: var(--navy-600); text-decoration: underline; }
+ul.news li.empty, .muted { color: #98a1b3; }
+
+table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+table th, table td { padding: .55mm 1mm; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+table thead th { font-weight: 500; color: var(--ink-2); text-align: right; border-bottom: 0.25mm solid var(--ink); }
+table.mkt td { text-align: right; }
+table.mkt td.name { text-align: left; }
+table.mkt { font-size: 7.6pt; letter-spacing: -.05mm; }
+table.mkt col.c-name { width: 19%; }
+table.mkt col.c-close { width: 22%; }
+table.mkt col.c-chg { width: 16%; }
+table.mkt col.c-pct { width: 14.33%; }
+table.mkt td, table.mkt th { padding-left: .5mm; padding-right: .7mm; text-overflow: clip; }
+table.mkt tbody tr:nth-child(even) { background: var(--navy-050); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+table.mkt tr.stale td.name::after { content: " *"; color: #c98a00; }
+.up { color: var(--up); }
+.down { color: var(--down); }
+.flat { color: var(--ink); }
+
+table.econ col.c-date { width: 15%; }
+table.econ col.c-ev { width: 46%; }
+table.econ thead th:first-child { overflow: visible; }
+table.econ td { text-align: right; }
+table.econ td:first-child, table.econ td.ev { text-align: left; }
+table.econ thead th:first-child { text-align: left; }
+
+.chart { height: 41mm; }
+.chart svg { width: 100%; height: 100%; display: block; }
+
+table.deals { margin-top: .6mm; }
+table.deals th { width: 16mm; text-align: center; font-weight: 700; color: var(--ink); border-right: 0.3mm solid var(--ink); }
+table.deals td { padding-left: 4mm; }
+table.deals td a:hover { color: var(--navy-600); text-decoration: underline; }
+table.deals tr th, table.deals tr td { padding-top: .9mm; padding-bottom: .9mm; }
+
+.sheet-foot { display: flex; height: 1.1mm; margin-top: 4mm; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.sheet-foot span:nth-child(1) { flex: 6.5; background: var(--navy-800); }
+.sheet-foot span:nth-child(2) { flex: 2.5; background: var(--sky); }
+.sheet-foot span:nth-child(3) { flex: 1; background: #c7cdd8; }
+
+/* ---------- 인쇄 / PDF ---------- */
+@page { size: A4; margin: 0; }
+@media print {
+  html, body { background: #fff !important; }
+  .no-print { display: none !important; }
+  .stage { padding: 0 !important; }
+  .sheet { box-shadow: none !important; margin: 0; width: 210mm; height: 297mm; overflow: hidden; border-radius: 0 !important; }
+  a { color: inherit !important; text-decoration: none !important; }
+}
+body.pdf { background: #fff; }

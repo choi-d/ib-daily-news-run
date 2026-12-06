@@ -1,0 +1,11 @@
+Flask>=3.0,<4
+requests>=2.31
+curl_cffi>=0.7          # investing.com Cloudflare 대응 (브라우저 TLS 지문 모사)
+beautifulsoup4>=4.12
+lxml>=5.0
+feedparser>=6.0
+APScheduler>=3.10,<4
+python-dotenv>=1.0
+waitress>=3.0           # 운영용 WSGI 서버 (Windows/Linux 공통)
+playwright>=1.45        # PDF 생성 (설치 후 'playwright install chromium')
+tzdata>=2024.1          # Windows 에서 zoneinfo 지원

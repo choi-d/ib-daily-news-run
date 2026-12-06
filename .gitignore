@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+data/*.sqlite3-wal
+data/*.sqlite3-shm
+site/
+site.tmp/
+data/.secret_key
+logs/*.log*

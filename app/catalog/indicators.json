@@ -1,0 +1,142 @@
+{
+  "_comment": "지표 카탈로그. sources 는 위에서부터 순서대로 시도(폴백). investing: slug(=URL 경로) 로 pair id 자동 해석, pair_id 는 힌트. yahoo: 심볼. naver: 지수코드 후보. naver_rate: 네이버 금리코드. hankyung: 한경 데이터센터 금리코드. fred: 시리즈 ID.",
+  "groups": [
+    {"key": "us_stock", "title": "US Stock Market"},
+    {"key": "kr_stock", "title": "국내 증시"},
+    {"key": "global_stock", "title": "Global Stock Market"},
+    {"key": "fixed_income", "title": "Fixed Income"},
+    {"key": "currency", "title": "Currency"},
+    {"key": "commodity", "title": "Commodity"}
+  ],
+  "indicators": [
+    {"key": "DJI", "name": "Dow Jones", "group": "us_stock", "decimals": 2, "sources": [
+      {"type": "investing", "slug": "indices/us-30", "pair_id": 169},
+      {"type": "yahoo", "symbol": "^DJI"}]},
+    {"key": "IXIC", "name": "Nasdaq", "group": "us_stock", "decimals": 2, "sources": [
+      {"type": "investing", "slug": "indices/nasdaq-composite", "pair_id": 14958},
+      {"type": "yahoo", "symbol": "^IXIC"}]},
+    {"key": "SPX", "name": "S&P 500", "group": "us_stock", "decimals": 2, "sources": [
+      {"type": "investing", "slug": "indices/us-spx-500", "pair_id": 166},
+      {"type": "yahoo", "symbol": "^GSPC"}]},
+    {"key": "SOX", "name": "Phili 반도체", "group": "us_stock", "decimals": 2, "sources": [
+      {"type": "investing", "slug": "indices/phlx-semiconductor"},
+      {"type": "yahoo", "symbol": "^SOX"}]},
+    {"key": "RUT", "name": "러셀 2000", "group": "us_stock", "decimals": 2, "sources": [
+      {"type": "investing", "slug": "indices/smallcap-2000", "pair_id": 170},
+      {"type": "yahoo", "symbol": "^RUT"}]},
+    {"key": "VIX", "name": "VIX", "group": "us_stock", "decimals": 2, "sources": [
+      {"type": "investing", "slug": "indices/volatility-s-p-500", "pair_id": 44336},
+      {"type": "yahoo", "symbol": "^VIX"}]},
+
+    {"key": "KOSPI", "name": "KOSPI", "group": "kr_stock", "decimals": 2, "sources": [
+      {"type": "investing", "slug": "indices/kospi", "pair_id": 37426},
+      {"type": "naver", "codes": ["KOSPI"]},
+      {"type": "yahoo", "symbol": "^KS11"}]},
+    {"key": "KOSPI200", "name": "코스피200", "group": "kr_stock", "decimals": 2, "sources": [
+      {"type": "investing", "slug": "indices/kospi-200", "pair_id": 37427},
+      {"type": "naver", "codes": ["KPI200"]},
+      {"type": "yahoo", "symbol": "^KS200"}]},
+    {"key": "KOSDAQ", "name": "KOSDAQ", "group": "kr_stock", "decimals": 2, "sources": [
+      {"type": "investing", "slug": "indices/kosdaq", "pair_id": 38016},
+      {"type": "naver", "codes": ["KOSDAQ"]},
+      {"type": "yahoo", "symbol": "^KQ11"}]},
+    {"key": "KOSDAQ150", "name": "코스닥150", "group": "kr_stock", "decimals": 2, "sources": [
+      {"type": "investing", "slug": "indices/kosdaq-150"},
+      {"type": "naver", "codes": ["KQ150", "KOSDAQ150"]}]},
+    {"key": "KVALUEUP", "name": "K-밸류업", "group": "kr_stock", "decimals": 2, "sources": [
+      {"type": "investing", "slug": "indices/korea-value-up"},
+      {"type": "naver", "codes": ["KVALUEUP", "KVU", "KRXVALUEUP"]}]},
+
+    {"key": "SX5E", "name": "STOXX 50", "group": "global_stock", "decimals": 2, "sources": [
+      {"type": "investing", "slug": "indices/eu-stoxx50", "pair_id": 175},
+      {"type": "yahoo", "symbol": "^STOXX50E"}]},
+    {"key": "FTSE", "name": "영국", "group": "global_stock", "decimals": 2, "sources": [
+      {"type": "investing", "slug": "indices/uk-100", "pair_id": 27},
+      {"type": "yahoo", "symbol": "^FTSE"}]},
+    {"key": "SSEC", "name": "상해종합", "group": "global_stock", "decimals": 2, "sources": [
+      {"type": "investing", "slug": "indices/shanghai-composite", "pair_id": 40820},
+      {"type": "yahoo", "symbol": "000001.SS"}]},
+    {"key": "HSI", "name": "항셍", "group": "global_stock", "decimals": 2, "sources": [
+      {"type": "investing", "slug": "indices/hang-sen-40", "pair_id": 179},
+      {"type": "yahoo", "symbol": "^HSI"}]},
+    {"key": "HSCEI", "name": "홍콩 H", "group": "global_stock", "decimals": 2, "sources": [
+      {"type": "investing", "slug": "indices/hang-seng-china-enterprises"},
+      {"type": "yahoo", "symbol": "^HSCE"}]},
+    {"key": "N225", "name": "Nikkei 225", "group": "global_stock", "decimals": 2, "sources": [
+      {"type": "investing", "slug": "indices/japan-ni225", "pair_id": 178},
+      {"type": "yahoo", "symbol": "^N225"}]},
+    {"key": "TWII", "name": "대만", "group": "global_stock", "decimals": 2, "sources": [
+      {"type": "investing", "slug": "indices/taiwan-weighted", "pair_id": 38803},
+      {"type": "yahoo", "symbol": "^TWII"}]},
+
+    {"key": "KTB2Y", "name": "국고채2년", "group": "fixed_income", "decimals": 3, "kind": "yield", "sources": [
+      {"type": "investing", "slug": "rates-bonds/south-korea-2-year-bond-yield"}]},
+    {"key": "KTB3Y", "name": "국고채3년", "group": "fixed_income", "decimals": 3, "kind": "yield", "sources": [
+      {"type": "investing", "slug": "rates-bonds/south-korea-3-year-bond-yield"},
+      {"type": "hankyung", "code": "kr3y"},
+      {"type": "naver_rate", "code": "IRR_GOVT03Y"}]},
+    {"key": "KTB10Y", "name": "국고채10년", "group": "fixed_income", "decimals": 3, "kind": "yield", "sources": [
+      {"type": "investing", "slug": "rates-bonds/south-korea-10-year-bond-yield"},
+      {"type": "hankyung", "code": "kr10y"}]},
+    {"key": "CORP_AA", "name": "회사채(AA-)", "group": "fixed_income", "decimals": 3, "kind": "yield", "sources": [
+      {"type": "hankyung", "code": "krc3y"},
+      {"type": "naver_rate", "code": "IRR_CORP03Y"}]},
+    {"key": "CP91", "name": "CP 91일", "group": "fixed_income", "decimals": 2, "kind": "yield", "sources": [
+      {"type": "hankyung", "code": "cp91"}]},
+    {"key": "UST2Y", "name": "US 2Y", "group": "fixed_income", "decimals": 3, "kind": "yield", "sources": [
+      {"type": "investing", "slug": "rates-bonds/u.s.-2-year-bond-yield", "pair_id": 23701},
+      {"type": "fred", "series": "DGS2"}]},
+    {"key": "UST5Y", "name": "US 5Y", "group": "fixed_income", "decimals": 3, "kind": "yield", "sources": [
+      {"type": "investing", "slug": "rates-bonds/u.s.-5-year-bond-yield", "pair_id": 23703},
+      {"type": "yahoo", "symbol": "^FVX"},
+      {"type": "fred", "series": "DGS5"}]},
+    {"key": "UST10Y", "name": "US 10Y", "group": "fixed_income", "decimals": 3, "kind": "yield", "sources": [
+      {"type": "investing", "slug": "rates-bonds/u.s.-10-year-bond-yield", "pair_id": 23705},
+      {"type": "yahoo", "symbol": "^TNX"},
+      {"type": "fred", "series": "DGS10"}]},
+
+    {"key": "USDKRW", "name": "달러/원", "group": "currency", "decimals": 2, "sources": [
+      {"type": "investing", "slug": "currencies/usd-krw", "pair_id": 650},
+      {"type": "yahoo", "symbol": "KRW=X"}]},
+    {"key": "EURKRW", "name": "유로/원", "group": "currency", "decimals": 2, "sources": [
+      {"type": "investing", "slug": "currencies/eur-krw"},
+      {"type": "yahoo", "symbol": "EURKRW=X"}]},
+    {"key": "JPYKRW", "name": "엔/원", "group": "currency", "decimals": 2, "sources": [
+      {"type": "investing", "slug": "currencies/jpy-krw"},
+      {"type": "yahoo", "symbol": "JPYKRW=X"}]},
+    {"key": "EURUSD", "name": "유로/달러", "group": "currency", "decimals": 4, "sources": [
+      {"type": "investing", "slug": "currencies/eur-usd", "pair_id": 1},
+      {"type": "yahoo", "symbol": "EURUSD=X"}]},
+    {"key": "USDJPY", "name": "달러/엔", "group": "currency", "decimals": 2, "sources": [
+      {"type": "investing", "slug": "currencies/usd-jpy", "pair_id": 3},
+      {"type": "yahoo", "symbol": "JPY=X"}]},
+
+    {"key": "WTI", "name": "WTI", "group": "commodity", "decimals": 2, "sources": [
+      {"type": "investing", "slug": "commodities/crude-oil", "pair_id": 8849},
+      {"type": "yahoo", "symbol": "CL=F"}]},
+    {"key": "BRENT", "name": "Brent", "group": "commodity", "decimals": 2, "sources": [
+      {"type": "investing", "slug": "commodities/brent-oil", "pair_id": 8833},
+      {"type": "yahoo", "symbol": "BZ=F"}]},
+    {"key": "NATGAS", "name": "천연가스", "group": "commodity", "decimals": 2, "sources": [
+      {"type": "investing", "slug": "commodities/natural-gas", "pair_id": 8862},
+      {"type": "yahoo", "symbol": "NG=F"}]},
+    {"key": "GOLD", "name": "COMEX 금", "group": "commodity", "decimals": 2, "sources": [
+      {"type": "investing", "slug": "commodities/gold", "pair_id": 8830},
+      {"type": "yahoo", "symbol": "GC=F"}]},
+    {"key": "COPPER", "name": "COMEX 구리", "group": "commodity", "decimals": 2, "sources": [
+      {"type": "investing", "slug": "commodities/copper", "pair_id": 8831},
+      {"type": "yahoo", "symbol": "HG=F"}]}
+  ],
+  "economic_events": [
+    {"key": "CPI", "name": "소비자물가지수(CPI, YoY)", "investing_pattern": "^CPI \\(YoY\\)", "unit": "%",
+     "fred": {"series": "CPIAUCSL", "transform": "yoy"}},
+    {"key": "PPI", "name": "생산자물가지수(PPI, MoM)", "investing_pattern": "^PPI \\(MoM\\)", "unit": "%",
+     "fred": {"series": "PPIFIS", "transform": "mom"}},
+    {"key": "PCE", "name": "개인소비지출(PCE, YoY)", "investing_pattern": "^PCE [Pp]rice [Ii]ndex \\(YoY\\)", "unit": "%",
+     "fred": {"series": "PCEPI", "transform": "yoy"}},
+    {"key": "ISM", "name": "ISM 제조업 PMI", "investing_pattern": "^ISM Manufacturing PMI", "unit": ""},
+    {"key": "NFP", "name": "비농업고용지수(NFP)", "investing_pattern": "^Nonfarm Payrolls", "unit": "K",
+     "fred": {"series": "PAYEMS", "transform": "diff"}}
+  ],
+  "chart": {"keys": ["KOSPI", "KOSDAQ"], "months": 6}
+}

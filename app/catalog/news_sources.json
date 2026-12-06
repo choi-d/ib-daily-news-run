@@ -1,0 +1,68 @@
+{
+  "_comment": "뉴스 소스 카탈로그. 각 소스는 rss → html(목록 페이지 링크 추출) → google(구글뉴스 RSS 검색) 순으로 시도. link_pattern 은 기사 URL 정규식.",
+  "ib_sources": [
+    {"name": "더벨", "priority": 10,
+     "rss": ["https://www.thebell.co.kr/free/content/rss.asp"],
+     "html": ["https://www.thebell.co.kr/free/content/Article.asp?svccode=00", "https://www.thebell.co.kr/"],
+     "link_pattern": "ArticleView\\.asp\\?key=",
+     "google": "site:thebell.co.kr"},
+    {"name": "IB토마토", "priority": 10,
+     "rss": [],
+     "html": ["https://www.ibtomato.com/", "https://www.ibtomato.com/Article/List.aspx"],
+     "link_pattern": "(?:ReadNews|Article/View|/news/)",
+     "google": "site:ibtomato.com"},
+    {"name": "딜사이트", "priority": 10,
+     "rss": [],
+     "html": ["https://dealsite.co.kr/", "https://dealsite.co.kr/categories/"],
+     "link_pattern": "/articles/\\d+",
+     "google": "site:dealsite.co.kr"},
+    {"name": "블로터", "priority": 8,
+     "rss": ["https://www.bloter.net/rss/allArticle.xml", "https://www.bloter.net/feed"],
+     "html": ["https://www.bloter.net/"],
+     "link_pattern": "(?:articleView\\.html\\?idxno=|/news/articleView|/articles/)",
+     "google": "site:bloter.net"},
+    {"name": "벤처스퀘어", "priority": 7,
+     "rss": ["https://www.venturesquare.net/feed"],
+     "html": ["https://www.venturesquare.net/"],
+     "link_pattern": "venturesquare\\.net/\\d+",
+     "google": "site:venturesquare.net"},
+    {"name": "뉴스톰", "priority": 7,
+     "rss": ["https://www.newstorm.co.kr/rss/allArticle.xml"],
+     "html": ["https://www.newstorm.co.kr/"],
+     "link_pattern": "articleView\\.html\\?idxno=",
+     "google": "뉴스톰"}
+  ],
+  "ib_keyword_queries": [
+    "유상증자 OR 블록딜 OR 전환사채",
+    "회사채 수요예측 OR 회사채 발행 OR 차환",
+    "IPO 공모 청약 OR 상장예비심사",
+    "M&A 인수 OR 우선협상대상자 OR 경영권 매각",
+    "부동산 PF OR 리츠 OR 브릿지론"
+  ],
+  "market_sources": {
+    "rss": [
+      {"name": "연합뉴스", "url": "https://www.yna.co.kr/rss/market.xml"},
+      {"name": "한국경제", "url": "https://www.hankyung.com/feed/finance"},
+      {"name": "매일경제", "url": "https://www.mk.co.kr/rss/50200011/"}
+    ],
+    "google": ["코스피 출발 OR 코스피 마감 OR 코스닥 마감", "뉴욕증시 OR 나스닥 마감", "환율 마감 OR 원달러"],
+    "must_contain": ["코스피", "코스닥", "증시", "뉴욕증시", "나스닥", "다우", "S&P", "환율", "원·달러", "원달러", "국채", "금리", "외국인", "삼성전자", "SK하이닉스", "엔비디아", "반도체", "코인", "비트코인", "유가"]
+  },
+  "major_sources": {
+    "rss": [
+      {"name": "연합뉴스", "url": "https://www.yna.co.kr/rss/economy.xml"},
+      {"name": "한국경제", "url": "https://www.hankyung.com/feed/economy"},
+      {"name": "매일경제", "url": "https://www.mk.co.kr/rss/30100041/"},
+      {"name": "연합인포맥스", "url": "https://news.einfomax.co.kr/rss/allArticle.xml"}
+    ],
+    "google": ["경제 OR 금융 OR 증권 속보", "수주 OR 발행 OR 철회 OR 실적 발표"],
+    "boost": ["연준", "Fed", "금리", "한은", "수주", "인수", "철회", "발행", "실적", "관세", "정부", "금융위", "금감원", "IMA", "발행어음", "증권", "개장", "선거"]
+  },
+  "ib_categories": [
+    {"key": "ECM", "label": "ECM", "keywords": {"유상증자": 5, "유증": 5, "블록딜": 5, "전환사채": 3, "CB": 2, "교환사채": 3, "EB": 2, "신주인수권부사채": 3, "BW": 2, "제3자배정": 4, "주주배정": 4, "무상증자": 3, "증자": 3, "자사주": 2, "메자닌": 3}},
+    {"key": "DCM", "label": "DCM", "keywords": {"회사채": 5, "공모채": 5, "사채": 2, "차환": 4, "신용등급": 3, "등급": 1, "영구채": 4, "신종자본증권": 4, "후순위채": 4, "ABS": 3, "ABCP": 3, "CP": 2, "전단채": 3, "발행어음": 2, "크레딧": 3, "채권": 2, "금리 밴드": 3, "증액": 2}},
+    {"key": "IPO", "label": "IPO", "keywords": {"IPO": 5, "상장": 3, "공모주": 5, "청약": 4, "상장예비심사": 5, "증권신고서": 2, "코스닥 입성": 5, "공모가": 5, "기업공개": 5, "스팩": 3, "SPAC": 3, "일반청약": 5, "상장 철회": 4}},
+    {"key": "M&A", "label": "M&A", "keywords": {"인수": 4, "매각": 4, "M&A": 5, "경영권": 4, "우선협상대상자": 5, "지분": 2, "PEF": 3, "사모펀드": 3, "바이아웃": 4, "품고": 3, "합병": 4, "SPA": 3, "딜": 1, "인수합병": 5, "매물": 4}},
+    {"key": "부동산", "label": "부동산", "keywords": {"부동산": 5, "PF": 5, "리츠": 5, "REITs": 5, "오피스": 3, "물류센터": 4, "브릿지론": 5, "기한이익상실": 4, "EOD": 3, "건설사": 3, "시행사": 4, "분양": 3, "데이터센터": 2, "호텔": 2}}
+  ]
+}

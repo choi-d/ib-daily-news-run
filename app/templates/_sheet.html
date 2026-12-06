@@ -1,0 +1,82 @@
+{% from "_table.html" import market_table, news_list %}
+{% set p = vm.p %}
+<article class="sheet" id="sheet">
+  <div class="sheet-top">
+    <div><b>{{ config.ORG_NAME.split(' ')[0] }}</b> <span class="accent">{{ config.ORG_NAME.split(' ', 1)[1] if ' ' in config.ORG_NAME else '' }}</span><span class="bar">|</span>{{ config.REPORT_TITLE }}</div>
+    <div>{{ p.report_date|ko_date }}</div>
+  </div>
+  <div class="band">
+    <div class="band-brand"><span class="mark">{{ config.BRAND_MARK }}</span><span class="name">{{ config.BRAND_NAME }}</span></div>
+    <div class="band-title">{{ config.REPORT_TITLE }}</div>
+  </div>
+
+  <div class="grid">
+    <section class="cell">
+      <h2>시황 Summary</h2>
+      {{ news_list(vm.summary) }}
+    </section>
+    <section class="cell">
+      <h2>주요 News</h2>
+      {{ news_list(vm.major) }}
+    </section>
+
+    <section class="cell">
+      <h2>미국 주요 경제지표</h2>
+      <table class="econ">
+        <colgroup><col class="c-date"><col class="c-ev"><col><col><col></colgroup>
+        <thead><tr><th>Upcoming</th><th></th><th>실제</th><th>예측</th><th>이전</th></tr></thead>
+        <tbody>
+        {% for e in vm.econ %}
+          <tr title="출처: {{ e.source or '없음' }}">
+            <td>{% if e.ref_month %}{{ e.ref_month }}월분{% else %}{{ e.date|md }}{% endif %}</td>
+            <td class="ev">{{ e.name }}</td>
+            <td>{{ e.actual or '-' }}</td>
+            <td>{{ e.forecast or '-' }}</td>
+            <td>{{ e.previous or '-' }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      <h2 class="mt">US Stock Market</h2>
+      {{ market_table(vm.groups.get('us_stock', [])) }}
+    </section>
+    <section class="cell">
+      <h2>국내 증시 추이</h2>
+      <div class="chart">{{ vm.chart_svg|safe }}</div>
+      {{ market_table(vm.groups.get('kr_stock', [])) }}
+    </section>
+
+    <section class="cell">
+      <h2>Global Stock Market</h2>
+      {{ market_table(vm.groups.get('global_stock', [])) }}
+    </section>
+    <section class="cell">
+      <h2>Fixed Income</h2>
+      {{ market_table(vm.groups.get('fixed_income', [])) }}
+    </section>
+
+    <section class="cell">
+      <h2>Currency</h2>
+      {{ market_table(vm.groups.get('currency', [])) }}
+    </section>
+    <section class="cell">
+      <h2>Commodity</h2>
+      {{ market_table(vm.groups.get('commodity', [])) }}
+    </section>
+
+    <section class="cell span2">
+      <h2>IB Deal Update</h2>
+      <table class="deals">
+        <tbody>
+        {% for cat, item in vm.ib_rows %}
+          <tr>
+            <th scope="row">{{ cat }}</th>
+            <td>{% if item %}<a href="{{ item.url }}" target="_blank" rel="noopener noreferrer nofollow" title="{{ item.source }}">{{ item.title }}</a>{% else %}<span class="muted">해당 분야 신규 딜 기사 없음</span>{% endif %}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </section>
+  </div>
+  <div class="sheet-foot"><span></span><span></span><span></span></div>
+</article>

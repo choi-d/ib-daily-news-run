@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block body %}
+<main class="center-card">
+  <div class="card">
+    <div class="tb-mark big">{{ config.BRAND_MARK }}</div>
+    <h1>IB Daily News Run</h1>
+    <p>아직 생성된 보고서가 없습니다. 첫 데이터 수집에는 보통 30초~2분 정도 걸립니다.</p>
+    <p class="muted" id="status-line" aria-live="polite">
+      {% if status.running %}데이터 수집 중입니다…{% else %}대기 중{% endif %}
+      {% if next_run %} · 다음 자동 갱신 {{ next_run|kst }}{% endif %}
+    </p>
+    <button type="button" class="btn btn-primary" id="btn-refresh"><span>지금 수집 시작</span></button>
+  </div>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% macro market_table(rows, show_head=True) %}
+<table class="mkt">
+  <colgroup><col class="c-name"><col class="c-close"><col class="c-chg"><col class="c-pct"><col class="c-pct"><col class="c-pct"></colgroup>
+  {% if show_head %}
+  <thead><tr><th></th><th>종가</th><th>전일비</th><th>1D</th><th>1W</th><th>1M</th></tr></thead>
+  {% endif %}
+  <tbody>
+  {% for r in rows %}
+    <tr{% if r.stale %} class="stale"{% endif %} title="출처: {{ r.source or '없음' }}{% if r.as_of %} · 기준일 {{ r.as_of }}{% endif %}{% if r.stale %} · 갱신 지연{% endif %}">
+      <td class="name">{{ r.name }}</td>
+      <td>{{ r.close|fmt_num(r.decimals) }}</td>
+      <td class="{{ r.chg|sign_class }}">{% if r.kind == 'yield' and r.source and r.chg is none %}-{% else %}{{ r.chg|fmt_chg(r.decimals) }}{% endif %}</td>
+      <td class="{{ r.d1|sign_class }}">{{ r.d1|fmt_pct if r.d1 is not none else '-' }}</td>
+      <td class="{{ r.w1|sign_class }}">{{ r.w1|fmt_pct }}</td>
+      <td class="{{ r.m1|sign_class }}">{{ r.m1|fmt_pct }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endmacro %}
+
+{% macro news_list(items) %}
+<ul class="news">
+  {% for n in items %}
+    <li><a href="{{ n.url }}" target="_blank" rel="noopener noreferrer nofollow" title="{{ n.title }} · {{ n.source }}">- {{ n.title }}</a></li>
+  {% else %}
+    <li class="empty">수집된 기사가 없습니다.</li>
+  {% endfor %}
+</ul>
+{% endmacro %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}오류 {{ code }}{% endblock %}
+{% block body %}
+<main class="center-card">
+  <div class="card">
+    <div class="err-code">{{ code }}</div>
+    <p>{{ message or "요청을 처리할 수 없습니다." }}</p>
+    <a class="btn btn-primary" href="{{ url_for('main.index') }}">최신 보고서로 이동</a>
+  </div>
+</main>
+{% endblock %}
