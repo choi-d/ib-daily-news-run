@@ -107,7 +107,7 @@ python -m pytest -q          # 테스트
 ## 4. 웹페이지 링크로 운영하기 (GitHub Pages)
 
 1. 이 폴더 전체를 GitHub 저장소에 올립니다 (`.github/workflows/daily.yml` 포함).
-2. 저장소 **Settings → Pages → Build and deployment → Source: GitHub Actions** 선택.
+2. 첫 실행 후 생기는 `gh-pages` 브랜치가 게시됩니다. 링크가 열리지 않으면 **Settings → Pages → Source: Deploy from a branch → `gh-pages` / `(root)`** 로 지정하세요.
 3. **Actions** 탭 → *Daily News Run* → **Run workflow** 로 첫 실행 (약 3~5분).
 4. 완료 후 `https://<계정>.github.io/<저장소>/` 가 보고서 링크입니다. 이후 평일 07:30(KST) 자동 갱신.
 
