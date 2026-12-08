@@ -76,7 +76,7 @@ class Config:
     TIMEZONE = os.getenv("TIMEZONE", "Asia/Seoul")
     SCHEDULER_ENABLED = _env_bool("SCHEDULER_ENABLED", True)
     SCHEDULE_HOUR = _env_int("SCHEDULE_HOUR", 7)
-    SCHEDULE_MINUTE = _env_int("SCHEDULE_MINUTE", 0)
+    SCHEDULE_MINUTE = _env_int("SCHEDULE_MINUTE", 30)
     SCHEDULE_DAYS = os.getenv("SCHEDULE_DAYS", "mon-sun")
     REFRESH_ON_STARTUP = _env_bool("REFRESH_ON_STARTUP", True)
     REFRESH_COOLDOWN_SEC = _env_int("REFRESH_COOLDOWN_SEC", 60)
@@ -90,6 +90,8 @@ class Config:
     # ---- 뉴스 ----
     NEWS_LOOKBACK_HOURS = _env_int("NEWS_LOOKBACK_HOURS", 30)
     NEWS_LOOKBACK_HOURS_WEEKEND = _env_int("NEWS_LOOKBACK_HOURS_WEEKEND", 54)  # 토·일·월
+    # 시황·주요 News: 전일 이 시각(KST) 이후 기사만 사용 (당일자 + 전일 밤)
+    NEWS_FRESH_FROM_HOUR = _env_int("NEWS_FRESH_FROM_HOUR", 18)
     NEWS_ITEMS_SUMMARY = _env_int("NEWS_ITEMS_SUMMARY", 5)
     NEWS_ITEMS_MAJOR = _env_int("NEWS_ITEMS_MAJOR", 5)
 

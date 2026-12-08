@@ -205,3 +205,19 @@ def test_fomc_and_bok_schedule():
       <tr><th scope="row">11월 26일(목)</th><td></td></tr></tbody></table>"""
     assert parse_bok_meetings(bok, 2026) == ["2026-10-22", "2026-11-26"]
     assert _next_after(parse_bok_meetings(bok, 2026), date(2026, 12, 7)) is None
+
+
+def test_fresh_news_window():
+    from datetime import datetime, timedelta, timezone
+    from app.services.news import fresh_cutoff, filter_since, pick_fresh
+    now = datetime(2026, 12, 8, 22, 10, tzinfo=timezone.utc)          # KST 12/9 07:10
+    cut = fresh_cutoff(now, 18)
+    assert cut == datetime(2026, 12, 8, 9, 0, tzinfo=timezone.utc)     # KST 12/8 18:00
+    mk = lambda t, h: {"title": t, "url": f"https://x/{t}", "source": "s",
+                       "published": (now - timedelta(hours=h)).isoformat() if h is not None else None}
+    items = [mk("밤사이 뉴욕증시 마감 기사", 1), mk("전일 오후 코스피 마감 기사", 15), mk("날짜 없는 기사", None)]
+    got = [i["title"] for i in filter_since(items, cut, now)]
+    assert got == ["밤사이 뉴욕증시 마감 기사"]
+    # 부족하면 다음 구간으로 확장
+    chosen, _ = pick_fresh(items, now, [cut, now - timedelta(hours=30)], need=2)
+    assert len(chosen) == 2

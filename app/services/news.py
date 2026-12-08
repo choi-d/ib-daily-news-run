@@ -230,6 +230,37 @@ def filter_recent(items: list[dict], hours: int, now: datetime) -> list[dict]:
     return out
 
 
+KST = timezone(timedelta(hours=9))
+
+
+def fresh_cutoff(now: datetime, hour: int) -> datetime:
+    """'전일 밤' 기준 시각: 전날(KST) hour 시. 단, 이미 오늘 hour 시가 지났다면 오늘 hour 시."""
+    local = now.astimezone(KST)
+    cut = local.replace(hour=hour, minute=0, second=0, microsecond=0)
+    if cut > local:
+        cut -= timedelta(days=1)
+    return cut.astimezone(timezone.utc)
+
+
+def filter_since(items: list[dict], since: datetime, now: datetime) -> list[dict]:
+    """발행 시각이 since 이후인 기사만 (발행 시각을 알 수 없는 기사는 제외)."""
+    max_age = (now - since).total_seconds() / 3600
+    return [it for it in items
+            if (age := _age_hours(it, now)) is not None and -3 <= age <= max_age]
+
+
+def pick_fresh(items: list[dict], now: datetime, cutoffs: list[datetime], need: int) -> tuple[list[dict], float]:
+    """가장 좁은(최신) 구간부터 시도해 need 건 이상 확보되는 첫 구간을 사용. (기사, 구간 시간)"""
+    chosen: list[dict] = []
+    hours = 1.0
+    for since in cutoffs:
+        chosen = filter_since(items, since, now)
+        hours = max((now - since).total_seconds() / 3600, 1.0)
+        if len(dedupe([dict(i) for i in chosen])) >= need:
+            break
+    return chosen, hours
+
+
 def _recency(it: dict, hours: int, now: datetime) -> float:
     age = _age_hours(it, now)
     if age is None:
@@ -296,10 +327,14 @@ def collect_news(client: HttpClient, catalog: dict, cfg, now: datetime | None = 
     mk_items, errs = _gather(client, jobs, workers)
     errors += errs
     must = ms.get("must_contain", [])
-    mk_items = [i for i in keep(filter_recent(mk_items, hours, now)) if any(k in i["title"] for k in must)]
-    mk_items.sort(key=lambda i: -_recency(i, hours, now))
+    # 당일자 또는 전일 밤(기본 18시 KST) 이후 기사만. 부족할 때만 단계적으로 범위를 넓힘.
+    base = fresh_cutoff(now, cfg["NEWS_FRESH_FROM_HOUR"])
+    cutoffs = [base, base - timedelta(hours=6), now - timedelta(hours=hours)]
+    mk_items = [i for i in keep(mk_items) if any(k in i["title"] for k in must)]
+    mk_items, fh = pick_fresh(mk_items, now, cutoffs, cfg["NEWS_ITEMS_SUMMARY"])
+    mk_items.sort(key=lambda i: -_recency(i, fh, now))
     summary = dedupe(mk_items)
-    summary.sort(key=lambda i: -(i.get("coverage", 1) * 0.5 + _recency(i, hours, now) * 2))
+    summary.sort(key=lambda i: -(i.get("coverage", 1) * 0.3 + _recency(i, fh, now) * 3))
     summary = summary[: cfg["NEWS_ITEMS_SUMMARY"] * 3]
 
     # ---- 3) 주요 News ----
@@ -310,14 +345,14 @@ def collect_news(client: HttpClient, catalog: dict, cfg, now: datetime | None = 
     mj_items, errs = _gather(client, jobs, workers)
     errors += errs
     boost = mj.get("boost", [])
-    mj_items = keep(filter_recent(mj_items, hours, now))
-    mj_items.sort(key=lambda i: -_recency(i, hours, now))
+    mj_items, fh = pick_fresh(keep(mj_items), now, cutoffs, cfg["NEWS_ITEMS_MAJOR"] * 2)
+    mj_items.sort(key=lambda i: -_recency(i, fh, now))
     major = dedupe(mj_items)
     used = [_bigrams(i["title"]) for i in summary[: cfg["NEWS_ITEMS_SUMMARY"]]]
     major = [i for i in major if not any(_similar(_bigrams(i["title"]), u) for u in used)]
     for i in major:
         i["score"] = (i.get("coverage", 1) - 1) * 1.5 + sum(1 for b in boost if b in i["title"]) \
-            + _recency(i, hours, now) * 2
+            + _recency(i, fh, now) * 3
     major.sort(key=lambda i: -i["score"])
 
     if errors:
