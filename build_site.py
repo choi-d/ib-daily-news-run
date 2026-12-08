@@ -24,6 +24,32 @@ from app import create_app, db
 log = logging.getLogger("build_site")
 
 
+def _loader_html(latest_date: str, updated: str) -> str:
+    """index.html = 내용 없는 로더.
+
+    GitHub Pages/브라우저 캐시 때문에 옛 보고서가 먼저 보이는 것을 막기 위해,
+    매 접속마다 latest.json 을 캐시 없이 조회해 최신 보고서(갱신시각 쿼리 포함)로 즉시 이동한다.
+    조회 실패 시에도 빌드 시점의 최신 보고서로 이동한다.
+    """
+    from urllib.parse import quote
+    fallback = f"{latest_date}.html?v={quote(updated, safe='')}"
+    stamp = quote(updated, safe="")
+    return f"""<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, max-age=0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src data:; base-uri 'none'">
+<title>IB Daily News Run</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="static/css/loader.css?v={stamp}">
+<script src="static/js/loader.js?v={stamp}" defer></script>
+</head><body data-fallback="{fallback}">
+<div class="ld"><div class="ld-spin"></div><p>최신 보고서를 불러오는 중…</p>
+<noscript><a href="{fallback}">최신 보고서 열기</a></noscript></div>
+</body></html>
+"""
+
+
 def build(out: Path, refresh: bool, keep: int) -> int:
     app = create_app(start_scheduler=False)
     app.config["STATIC_SITE"] = True
@@ -58,10 +84,11 @@ def build(out: Path, refresh: bool, keep: int) -> int:
             html = r.get_data()
             (tmp / f"{d}.html").write_bytes(html)
             if i == 0:
-                (tmp / "index.html").write_bytes(html)
                 snap = db.load_snapshot(d)
+                updated = snap[1] if snap else ""
                 (tmp / "latest.json").write_text(json.dumps(
-                    {"report_date": d, "updated_at": snap[1] if snap else None}), encoding="utf-8")
+                    {"report_date": d, "updated_at": updated}), encoding="utf-8")
+                (tmp / "index.html").write_text(_loader_html(d, updated), encoding="utf-8")
             p = c.get(f"/export/pdf/{d}")
             if p.status_code == 200 and p.mimetype == "application/pdf":
                 (tmp / "pdf" / f"{date.fromisoformat(d):%y%m%d}_IB_Daily_News_Run.pdf").write_bytes(p.get_data())

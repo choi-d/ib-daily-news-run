@@ -94,3 +94,6 @@ body.screen { background: radial-gradient(1200px 600px at 50% -200px, #dfe7f6 0%
   .btn { padding: 0 10px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+.newer-banner { display: block; text-align: center; padding: 10px 16px; background: #e0261b; color: #fff; font-weight: 700; font-size: 14px; }
+.newer-banner:hover { background: #c01f15; }

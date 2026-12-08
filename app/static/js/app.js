@@ -27,7 +27,7 @@
   if (sel) {
     sel.addEventListener("change", function () {
       var v = sel.value;
-      if (/^\d{4}-\d{2}-\d{2}\.html$/.test(v)) window.location.href = v;          // 정적 사이트
+      if (/^\d{4}-\d{2}-\d{2}\.html$/.test(v)) window.location.href = v + "?t=" + Date.now();  // 정적 사이트(캐시 우회)
       else if (/^\d{4}-\d{2}-\d{2}$/.test(v)) window.location.href = "/report/" + v;
     });
   }
@@ -107,24 +107,28 @@
 
   if (statusLine && /수집 중/.test(statusLine.textContent || "")) poll();
 
-  // ---- 정적 사이트: 브라우저/CDN 캐시로 옛 보고서가 보이면 최신본으로 자동 교체 ----
+  // ---- 정적 사이트: 같은 날짜 보고서가 갱신됐으면 최신본으로 교체, 더 최신 날짜가 있으면 안내 ----
   var body = document.body;
   if (body && body.getAttribute("data-static") === "1" && window.fetch) {
     var pageUpdated = body.getAttribute("data-updated") || "";
     var pageDate = body.getAttribute("data-report-date") || "";
-    var isIndex = /(?:\/|index\.html)$/.test(window.location.pathname);
     fetch("latest.json?t=" + Date.now(), { cache: "no-store" })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (latest) {
-        if (!latest || !latest.updated_at || latest.updated_at === pageUpdated) return;
-        var already = new URLSearchParams(window.location.search).get("v");
-        if (isIndex && already !== latest.updated_at) {
-          window.location.replace("index.html?v=" + encodeURIComponent(latest.updated_at));
-        } else if (!isIndex && latest.report_date && latest.report_date > pageDate) {
-          toast("더 최신 보고서(" + latest.report_date + ")가 있습니다. 상단 날짜에서 선택하세요.");
+        if (!latest || !latest.updated_at) return;
+        var v = new URLSearchParams(window.location.search).get("v");
+        if (latest.report_date === pageDate && latest.updated_at !== pageUpdated && v !== latest.updated_at) {
+          window.location.replace(pageDate + ".html?v=" + encodeURIComponent(latest.updated_at));
+        } else if (latest.report_date > pageDate) {
+          var banner = document.createElement("a");
+          banner.className = "newer-banner no-print";
+          banner.href = latest.report_date + ".html?v=" + encodeURIComponent(latest.updated_at);
+          banner.textContent = "최신 보고서(" + latest.report_date + ") 보기 →";
+          document.body.insertBefore(banner, document.body.firstChild);
         }
       })
       .catch(function () { /* 오프라인 등 – 무시 */ });
   }
+
   window.addEventListener("pagehide", function () { clearTimeout(pollTimer); clearTimeout(toastTimer); });
 })();
