@@ -1,13 +1,14 @@
-# 매일 07:30(KST) 자동 수집 → 정적 페이지 빌드 → gh-pages 브랜치로 GitHub Pages 게시
+# 매일 07:00(KST) 자동 수집 → 정적 페이지 빌드 → gh-pages 브랜치로 GitHub Pages 게시
 name: Daily News Run
 
 on:
   schedule:
-    # GitHub 예약 실행은 정각·30분에 몰려 지연·누락이 잦아 혼잡하지 않은 분으로 지정하고 예비 실행을 둡니다.
-    # 여러 번 실행돼도 같은 날짜 보고서를 최신 데이터로 덮어쓰기만 하므로 안전합니다. (시간은 UTC)
-    - cron: "12 22 * * *"     # KST 07:12 (기본, 보통 07:30 전후 완료)
-    - cron: "52 22 * * *"     # KST 07:52 (예비)
-    - cron: "37 23 * * *"     # KST 08:37 (예비)
+    # 목표: 매일 07:00(KST) 갱신 완료. 시간은 UTC.
+    # 주 트리거는 외부 예약(매일 06:52 KST 에 workflow_dispatch 호출)이고, 아래 GitHub 예약 실행은 예비입니다.
+    # 여러 번 실행돼도 같은 날짜 보고서를 최신 데이터로 덮어쓸 뿐이라 안전합니다.
+    - cron: "47 21 * * *"     # KST 06:47
+    - cron: "13 22 * * *"     # KST 07:13 (예비)
+    - cron: "41 22 * * *"     # KST 07:41 (예비)
   workflow_dispatch: {}       # Actions 탭에서 'Run workflow' 로 수동 갱신
 
 permissions:

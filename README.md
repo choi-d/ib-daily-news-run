@@ -4,7 +4,7 @@
 기존 「IB Daily News Run」 PDF 와 동일한 A4 1페이지 레이아웃으로 보여주고, **PDF 로 다운로드**하는 Flask 프로젝트입니다.
 
 두 가지 방식으로 쓸 수 있습니다.
-- **웹페이지 링크(권장):** GitHub Actions 가 매일 07:30 에 수집 → 정적 페이지를 빌드 → GitHub Pages 에 게시. `https://<계정>.github.io/<저장소>/` 링크만 공유하면 됩니다. (서버·PC 상시 구동 불필요)
+- **웹페이지 링크(권장):** GitHub Actions 가 매일 07:00 에 수집 → 정적 페이지를 빌드 → GitHub Pages 에 게시. `https://<계정>.github.io/<저장소>/` 링크만 공유하면 됩니다. (서버·PC 상시 구동 불필요)
 - **로컬 실행:** `python run.py` 로 PC 에서 Flask 서버 실행 (수동 갱신 버튼 사용 가능)
 
 ---
@@ -13,7 +13,7 @@
 
 | 기능 | 설명 |
 |---|---|
-| 자동 갱신 | 매일 07:30(KST) 자동 수집 (APScheduler, `.env` 로 시각 변경). 앱 기동 시 오늘자 보고서가 없으면 즉시 1회 수집 |
+| 자동 갱신 | 매일 07:00(KST) 자동 수집 (APScheduler, `.env` 로 시각 변경). 앱 기동 시 오늘자 보고서가 없으면 즉시 1회 수집 |
 | 수동 갱신 | 상단 **[지금 갱신]** 버튼 (CSRF 보호 + 60초 쿨다운) |
 | 시장 지표 36종 | 종가 / 전일비 / 1D / 1W / **1M**(원본 PDF의 N/A 를 실제 계산) |
 | 국내 증시 차트 | KOSPI·KOSDAQ 6개월 이중축 라인 차트(서버 SVG – 화면/PDF 동일) |
@@ -33,7 +33,7 @@ ib_daily_news/
 ├── run.py                  # 서버 실행 (waitress 운영 / --dev 개발)
 ├── manage.py               # refresh / check-sources / seed-demo
 ├── build_site.py           # 정적 웹페이지(+PDF) 빌드 → site/
-├── .github/workflows/daily.yml  # 매일 07:30 자동 수집·GitHub Pages 게시
+├── .github/workflows/daily.yml  # 매일 07:00 자동 수집·GitHub Pages 게시
 ├── config.py               # 설정 (환경변수 .env 로 덮어쓰기)
 ├── requirements.txt
 ├── .env.example
@@ -109,7 +109,7 @@ python -m pytest -q          # 테스트
 1. 이 폴더 전체를 GitHub 저장소에 올립니다 (`.github/workflows/daily.yml` 포함).
 2. 첫 실행 후 생기는 `gh-pages` 브랜치가 게시됩니다. 링크가 열리지 않으면 **Settings → Pages → Source: Deploy from a branch → `gh-pages` / `(root)`** 로 지정하세요.
 3. **Actions** 탭 → *Daily News Run* → **Run workflow** 로 첫 실행 (약 3~5분).
-4. 완료 후 `https://<계정>.github.io/<저장소>/` 가 보고서 링크입니다. 이후 매일 07:30(KST) 자동 갱신.
+4. 완료 후 `https://<계정>.github.io/<저장소>/` 가 보고서 링크입니다. 이후 매일 07:00(KST) 자동 갱신.
 
 - 날짜별 보고서: `.../YYYY-MM-DD.html`, PDF: 페이지 상단 **PDF 다운로드** (`pdf/YYMMDD_IB_Daily_News_Run.pdf`)
 - 1W/1M 계산용 시세 히스토리는 `data/ib_daily.sqlite3` 로 저장소에 자동 커밋됩니다.

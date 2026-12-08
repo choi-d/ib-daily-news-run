@@ -76,7 +76,7 @@ class Config:
     TIMEZONE = os.getenv("TIMEZONE", "Asia/Seoul")
     SCHEDULER_ENABLED = _env_bool("SCHEDULER_ENABLED", True)
     SCHEDULE_HOUR = _env_int("SCHEDULE_HOUR", 7)
-    SCHEDULE_MINUTE = _env_int("SCHEDULE_MINUTE", 30)
+    SCHEDULE_MINUTE = _env_int("SCHEDULE_MINUTE", 0)
     SCHEDULE_DAYS = os.getenv("SCHEDULE_DAYS", "mon-sun")
     REFRESH_ON_STARTUP = _env_bool("REFRESH_ON_STARTUP", True)
     REFRESH_COOLDOWN_SEC = _env_int("REFRESH_COOLDOWN_SEC", 60)
