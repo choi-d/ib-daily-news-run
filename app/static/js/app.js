@@ -106,5 +106,25 @@
   }
 
   if (statusLine && /수집 중/.test(statusLine.textContent || "")) poll();
+
+  // ---- 정적 사이트: 브라우저/CDN 캐시로 옛 보고서가 보이면 최신본으로 자동 교체 ----
+  var body = document.body;
+  if (body && body.getAttribute("data-static") === "1" && window.fetch) {
+    var pageUpdated = body.getAttribute("data-updated") || "";
+    var pageDate = body.getAttribute("data-report-date") || "";
+    var isIndex = /(?:\/|index\.html)$/.test(window.location.pathname);
+    fetch("latest.json?t=" + Date.now(), { cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (latest) {
+        if (!latest || !latest.updated_at || latest.updated_at === pageUpdated) return;
+        var already = new URLSearchParams(window.location.search).get("v");
+        if (isIndex && already !== latest.updated_at) {
+          window.location.replace("index.html?v=" + encodeURIComponent(latest.updated_at));
+        } else if (!isIndex && latest.report_date && latest.report_date > pageDate) {
+          toast("더 최신 보고서(" + latest.report_date + ")가 있습니다. 상단 날짜에서 선택하세요.");
+        }
+      })
+      .catch(function () { /* 오프라인 등 – 무시 */ });
+  }
   window.addEventListener("pagehide", function () { clearTimeout(pollTimer); clearTimeout(toastTimer); });
 })();

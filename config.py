@@ -68,6 +68,10 @@ class Config:
     BRAND_NAME = os.getenv("BRAND_NAME", "Capital Markets Daily")
     REPORT_TITLE = os.getenv("REPORT_TITLE", "Daily Snapshot")
 
+    # 정적 사이트의 '수동 갱신' 버튼이 연결될 저장소 (Actions 에서는 자동 설정)
+    REPO_URL = os.getenv("REPO_URL", (f"https://github.com/{os.environ['GITHUB_REPOSITORY']}"
+                                      if os.getenv("GITHUB_REPOSITORY") else ""))
+
     # ---- 스케줄 ----
     TIMEZONE = os.getenv("TIMEZONE", "Asia/Seoul")
     SCHEDULER_ENABLED = _env_bool("SCHEDULER_ENABLED", True)

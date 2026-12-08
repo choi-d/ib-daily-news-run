@@ -12,6 +12,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import logging
 import shutil
 import sys
@@ -58,6 +59,9 @@ def build(out: Path, refresh: bool, keep: int) -> int:
             (tmp / f"{d}.html").write_bytes(html)
             if i == 0:
                 (tmp / "index.html").write_bytes(html)
+                snap = db.load_snapshot(d)
+                (tmp / "latest.json").write_text(json.dumps(
+                    {"report_date": d, "updated_at": snap[1] if snap else None}), encoding="utf-8")
             p = c.get(f"/export/pdf/{d}")
             if p.status_code == 200 and p.mimetype == "application/pdf":
                 (tmp / "pdf" / f"{date.fromisoformat(d):%y%m%d}_IB_Daily_News_Run.pdf").write_bytes(p.get_data())

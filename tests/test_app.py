@@ -63,5 +63,6 @@ def test_static_mode_renders_relative_links(app):
     app.config["STATIC_SITE"] = True
     html = app.test_client().get("/report/2026-11-19").get_data(as_text=True)
     assert 'href="static/css/report.css"' in html
-    assert 'href="pdf/261119_IB_Daily_News_Run.pdf"' in html
+    assert 'href="pdf/261119_IB_Daily_News_Run.pdf?v=' in html
+    assert 'data-static="1"' in html
     assert "btn-refresh" not in html and "csrf-token" not in html

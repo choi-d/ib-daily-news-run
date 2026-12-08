@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 
+{% block body_attrs %}{% if static_mode %} data-static="1" data-report-date="{{ vm.p.report_date }}" data-updated="{{ vm.updated_at }}"{% endif %}{% endblock %}
 {% block title %}{{ vm.p.report_date }} · IB Daily News Run{% endblock %}
 
 {% block body %}
@@ -18,7 +19,9 @@
       {% endif %}
       {% set dl_icon %}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 21h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>{% endset %}
       {% if static_mode %}
-      <a class="btn btn-primary" href="pdf/{{ vm.p.report_date[2:]|replace('-', '') }}_IB_Daily_News_Run.pdf" download="{{ vm.p.report_date[2:]|replace('-', '') }}_IB Daily News Run.pdf">{{ dl_icon }}<span>PDF 다운로드</span></a>
+      {% if config.REPO_URL %}<a class="btn btn-ghost" href="{{ config.REPO_URL }}/actions/workflows/daily.yml" target="_blank" rel="noopener noreferrer" title="GitHub에서 'Run workflow' 를 누르면 3~5분 뒤 갱신됩니다">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>수동 갱신</span></a>{% endif %}
+      <a class="btn btn-primary" href="pdf/{{ vm.p.report_date[2:]|replace('-', '') }}_IB_Daily_News_Run.pdf?v={{ vm.updated_at|urlencode }}" download="{{ vm.p.report_date[2:]|replace('-', '') }}_IB Daily News Run.pdf">{{ dl_icon }}<span>PDF 다운로드</span></a>
       {% else %}
       <button type="button" class="btn btn-primary" id="btn-pdf" data-date="{{ vm.p.report_date }}">{{ dl_icon }}<span>PDF 다운로드</span></button>
       {% endif %}
