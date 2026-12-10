@@ -289,6 +289,35 @@ def parse_hankyung_item(html: str) -> tuple[str | None, float | None]:
     return (_iso(dm) if dm else None), (to_float(pm.group(1)) if pm else None)
 
 
+def parse_hankyung_chart(data, since: str) -> Series:
+    """차트 데이터 [[YYYY-MM-DD|YYYYMMDD, o, h, l, c], ...] → [(date, close)] (since 이후)"""
+    out: Series = []
+    if not isinstance(data, list):
+        return out
+    for row in data:
+        if not isinstance(row, (list, tuple)) or len(row) < 5:
+            continue
+        d = str(row[0]).strip()
+        if len(d) == 8 and d.isdigit():
+            d = f"{d[:4]}-{d[4:6]}-{d[6:]}"
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", d) or d < since:
+            continue
+        c = to_float(row[4])
+        if c is not None:
+            out.append((d, c))
+    return out
+
+
+def fetch_hankyung_history(client: HttpClient, src: dict, days: int) -> Series:
+    """1W·1M 비교용 과거 일별 값 (한경 데이터센터 차트 데이터)."""
+    symbol = src.get("chart_symbol") or src["code"].upper()
+    since = (date.today() - timedelta(days=days)).isoformat()
+    data = client.get_json(f"{HK_BASE}/data/koreaChart", params={"symbol": symbol},
+                           headers={"Referer": f"{HK_BASE}/{quote(src['code'])}",
+                                    "X-Requested-With": "XMLHttpRequest"})
+    return parse_hankyung_chart(data, since)
+
+
 def _prev_business_day(iso: str) -> str:
     d = date.fromisoformat(iso) - timedelta(days=1)
     while d.weekday() >= 5:
@@ -296,7 +325,8 @@ def _prev_business_day(iso: str) -> str:
     return d.isoformat()
 
 
-def fetch_hankyung(client: HttpClient, src: dict) -> Series:
+def fetch_hankyung(client: HttpClient, src: dict, days: int = 0) -> Series:
+    """최신값(목록 페이지)·전일값(종목 페이지)은 그대로 사용하고, 그 이전 과거값만 차트 데이터로 보완."""
     code = src["code"]
     with _hk_lock:  # 같은 수집 회차에서 목록 페이지는 1번만 요청
         cache = getattr(client, "_hk_overview", None)
@@ -321,6 +351,13 @@ def fetch_hankyung(client: HttpClient, src: dict) -> Series:
                 out.insert(0, (prev_day, prev))
     except FetchError as exc:
         log.info("한경 %s 전일가 조회 실패(종가만 사용): %s", code, exc)
+    if days > 0:
+        try:
+            first = min(x[0] for x in out)
+            hist = [x for x in fetch_hankyung_history(client, src, days) if x[0] < first]
+            out = hist + out
+        except Exception as exc:  # 과거값 보완 실패는 최신값 수집에 영향 없음
+            log.info("한경 %s 과거값 조회 실패: %s", code, exc)
     return _clean(out)
 
 

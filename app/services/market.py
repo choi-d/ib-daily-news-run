@@ -83,7 +83,7 @@ def _fetch_one(client: HttpClient, ind: dict, cfg) -> tuple[str, str | None, lis
             elif t == "naver":
                 series = ms.fetch_naver(client, src, days)
             elif t == "hankyung":
-                series = ms.fetch_hankyung(client, {**src, "_key": ind["key"]})
+                series = ms.fetch_hankyung(client, {**src, "_key": ind["key"]}, days)
             elif t == "naver_rate":
                 series = ms.fetch_naver_rate(client, src, days)
             elif t == "fred":

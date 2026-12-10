@@ -221,3 +221,10 @@ def test_fresh_news_window():
     # 부족하면 다음 구간으로 확장
     chosen, _ = pick_fresh(items, now, [cut, now - timedelta(hours=30)], need=2)
     assert len(chosen) == 2
+
+
+def test_hankyung_chart_history():
+    data = [["2026-11-07", 3.8, 3.8, 3.8, 3.8], ["20261110", 3.81, 3.81, 3.81, 3.81],
+            ["2026-12-02", 3.9, 3.9, 3.9, "3.90"], ["bad", 1, 1, 1, 1], ["2026-12-03", 1, 1]]
+    assert ms.parse_hankyung_chart(data, "2026-11-08") == [("2026-11-10", 3.81), ("2026-12-02", 3.9)]
+    assert ms.parse_hankyung_chart({"x": 1}, "2026-01-01") == []
