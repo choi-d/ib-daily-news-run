@@ -1,9 +1,8 @@
-import re, json
 from curl_cffi import requests as r
 s = r.Session(impersonate="chrome")
 B="https://datacenter.hankyung.com"
-t = s.get(B+"/rates-bonds/cp91", timeout=20).text
-for kw in ("chartUrl","dataSymbol"):
-    for m in list(re.finditer(kw, t))[:5]: print("P",kw,"::",t[max(0,m.start()-200):m.start()+300].replace("\n"," "))
-j = s.get(B+"/resource/plugin/charting_library-master/datafeeds/udf/dist/bundle_datacenter.js", timeout=20).text
-for m in list(re.finditer("chartUrl", j))[:5]: print("J::", j[max(0,m.start()-200):m.start()+200].replace("\n"," "))
+for sym in ("CP91","KRC3Y","krc3y","CORP3Y"):
+    x = s.get(B+"/rates-bonds/data/koreaChart", params={"symbol":sym}, headers={"Referer":B+"/rates-bonds/cp91","X-Requested-With":"XMLHttpRequest"}, timeout=20)
+    print("R", sym, x.status_code, x.headers.get("content-type"), len(x.text), x.text[:300].replace("\n"," "), "...", x.text[-300:].replace("\n"," "))
+t = s.get(B+"/rates-bonds/krc3y", timeout=20).text
+import re; m = re.search(r"dataSymbol = '([^']+)'", t); print("SYM krc3y ->", m and m.group(1))
