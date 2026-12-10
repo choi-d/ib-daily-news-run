@@ -1,18 +1,14 @@
-import re, json
+import re
 from curl_cffi import requests as r
 s = r.Session(impersonate="chrome")
-def show(name, resp, n=1500):
-    print("=====", name, resp.status_code, len(resp.text)); print(resp.text[:n])
-# 1 hankyung item page: look for scripts / api endpoints
-t = s.get("https://datacenter.hankyung.com/rates-bonds/cp91", timeout=20)
-print("HK", t.status_code, len(t.text))
-for m in sorted(set(re.findall(r'(?:src|href)="([^"]+\.js[^"]*)"', t.text)))[:30]: print("js", m)
-for m in sorted(set(re.findall(r'["\'](/?(?:api|apis|data)[^"\']{3,120})["\']', t.text)))[:40]: print("api", m)
-i = t.text.find("cp91"); 
-for m in re.finditer(r"cp91", t.text): print("ctx", t.text[max(0,m.start()-200):m.start()+200].replace("\n"," ")[:400]); 
-# 2 naver corp03y
-show("naver corp", s.get("https://finance.naver.com/marketindex/interestDailyQuote.naver", params={"marketindexCd":"IRR_CORP03Y","page":4}, headers={"Referer":"https://finance.naver.com/marketindex/"}, timeout=20), 800)
-# 3 investing search CP
-show("inv search", s.get("https://api.investing.com/api/search/v2/search", params={"q":"Korea CP"}, headers={"domain-id":"www"}, timeout=20), 1500)
-# 4 kofia freesis
-show("freesis", s.get("https://freesis.kofia.or.kr/", timeout=20), 600)
+B="https://datacenter.hankyung.com"
+t = s.get(B+"/rates-bonds/cp91", timeout=20).text
+for kw in ("Datafeed","datafeed","symbol","TradingView.widget","udf","history","highstock","Highcharts","chart"):
+    for m in list(re.finditer(kw, t))[:4]:
+        print("PAGE",kw,"::",t[max(0,m.start()-250):m.start()+300].replace("\n"," "))
+for js in ["/resource/js/w.tradingview.js","/resource/js/functions.js","/resource/plugin/charting_library-master/datafeeds/udf/dist/bundle_datacenter.js"]:
+    j = s.get(B+js, timeout=20).text
+    print("JS",js,len(j))
+    for m in sorted(set(re.findall(r'["\'`]([^"\'`]*(?:/api|/apis|history|udf|\.php|\.json|/data/)[^"\'`]{0,80})["\'`]', j)))[:40]: print("  url", m)
+    for m in list(re.finditer(r"history|_datafeedURL|getBars", j))[:6]:
+        print("  ctx", j[max(0,m.start()-200):m.start()+250].replace("\n"," "))
