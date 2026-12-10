@@ -267,9 +267,16 @@ _OVERSEAS = re.compile(
     r"마이크로소프트|아마존|알파벳|메타|오픈AI|OpenAI|ADR|해외|세계")
 
 
-def region(title: str) -> str:
-    """제목 기준 해외/국내 분류 (해외 키워드가 있으면 해외)."""
-    return "해외" if _OVERSEAS.search(title) else "국내"
+_DOMESTIC = re.compile(r"코스피|코스닥|국내|韓|한국|원·달러|원달러|원/달러|환율|한은|금감원|금융위|기재부|국고채|서울")
+
+
+def region(title: str, source: str = "") -> str:
+    """해외/국내 분류: 국내 시장 키워드 우선 → 해외 키워드 → 해외 매체(Investing.com 등) → 국내."""
+    if _DOMESTIC.search(title):
+        return "국내"
+    if _OVERSEAS.search(title) or source.startswith(("Investing.com", "TradingKey")):
+        return "해외"
+    return "국내"
 
 
 class Seen:
@@ -328,7 +335,7 @@ def compose_regions(items: list[dict], now: datetime, cutoffs: list[datetime],
     picked: list[dict] = []
     rest: list[dict] = []
     for rg, n in quotas.items():
-        group = [i for i in items if region(i["title"]) == rg]
+        group = [i for i in items if region(i["title"], i.get("source", "")) == rg]
         chosen, fh = pick_fresh(group, now, cutoffs, n)
         chosen = dedupe(chosen)
         for i in chosen:
@@ -407,7 +414,8 @@ def collect_news(client: HttpClient, catalog: dict, cfg, now: datetime | None = 
             ib[cat].append(it)
     for cat in ib:
         ib[cat].sort(key=lambda i: -i["score"])
-        ib[cat] = ib[cat][:10]
+        top, others = _diverse(ib[cat], 10)  # 같은 딜의 다른 매체 기사는 뒤로
+        ib[cat] = (top + others)[:10]
 
     # ---- 2) 시황 Summary ----
     ms = catalog["market_sources"]

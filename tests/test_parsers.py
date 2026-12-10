@@ -235,6 +235,8 @@ def test_region_seen_and_compose():
     from app.services.news import region, Seen, compose_regions
     assert region("뉴욕증시, 기술주 강세에 상승 마감") == "해외"
     assert region("코스피, 기관 매수에 5350선 마감") == "국내"
+    assert region("[마켓뷰] 코스피, 美증시 급락에 약세 전망") == "국내"
+    assert region("실적 발표: Comtech 매출 부진", "Investing.com 한국어") == "해외"
     now = datetime(2026, 12, 10, 22, 10, tzinfo=timezone.utc)
     mk = lambda t, h, u=None: {"title": t, "url": u or f"https://x/{abs(hash(t))}", "source": "s",
                                "published": (now - timedelta(hours=h)).isoformat()}
