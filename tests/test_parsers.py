@@ -228,3 +228,28 @@ def test_hankyung_chart_history():
             ["2026-12-02", 3.9, 3.9, 3.9, "3.90"], ["bad", 1, 1, 1, 1], ["2026-12-03", 1, 1]]
     assert ms.parse_hankyung_chart(data, "2026-11-08") == [("2026-11-10", 3.81), ("2026-12-02", 3.9)]
     assert ms.parse_hankyung_chart({"x": 1}, "2026-01-01") == []
+
+
+def test_region_seen_and_compose():
+    from datetime import datetime, timedelta, timezone
+    from app.services.news import region, Seen, compose_regions
+    assert region("뉴욕증시, 기술주 강세에 상승 마감") == "해외"
+    assert region("코스피, 기관 매수에 5350선 마감") == "국내"
+    now = datetime(2026, 12, 10, 22, 10, tzinfo=timezone.utc)
+    mk = lambda t, h, u=None: {"title": t, "url": u or f"https://x/{abs(hash(t))}", "source": "s",
+                               "published": (now - timedelta(hours=h)).isoformat()}
+    prev = [mk("SK, 회사채에 1.6조 뭉칫돈…단기차입 부담 덜어", 30, "https://ib/1")]
+    seen = Seen(prev)
+    assert mk("다른 제목", 1, "https://ib/1") in seen
+    assert mk("SK, 회사채에 1.6조 뭉칫돈…단기차입 부담 덜어", 1) in seen
+    assert mk("롯데, 공모채 수요예측 흥행", 1) not in seen
+    items = [mk("뉴욕증시 3% 급락 마감", 1), mk("[뉴욕마감] 나스닥 3.03% 하락", 1.2),
+             mk("국제유가 2% 하락…WTI 70달러", 2), mk("엔비디아 5% 급락", 3),
+             mk("코스피 5350 마감", 6), mk("원·달러 환율 1.3원 상승 마감", 7), mk("코스닥 외국인 순매수", 8),
+             mk("국고채 금리 일제히 상승", 9)]
+    cut = [now - timedelta(hours=13), now - timedelta(hours=30)]
+    picked, rest = compose_regions(items, now, cut, {"해외": 2, "국내": 3}, lambda i, fh: -float(i["published"][11:13]))
+    regions = [i["region"] for i in picked]
+    assert regions == ["해외", "해외", "국내", "국내", "국내"]
+    # 같은 주제(뉴욕증시)는 해외 2건에 중복되지 않음
+    assert sum(1 for i in picked[:2] if "뉴욕" in i["title"] or "나스닥" in i["title"]) == 1

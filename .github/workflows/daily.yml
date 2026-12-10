@@ -19,7 +19,22 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # GitHub 예약 실행이 몇 시간씩 늦게 도착하는 경우가 있어, 오전(KST 09시 이전)이 아니면 건너뜀
+  # → 늦은 실행이 아침 보고서를 저녁 기사로 덮어쓰는 문제 방지. 수동 실행은 항상 진행.
+  gate:
+    runs-on: ubuntu-latest
+    outputs:
+      run: ${{ steps.g.outputs.run }}
+    steps:
+      - id: g
+        run: |
+          h=$(TZ=Asia/Seoul date +%H)
+          if [ "${{ github.event_name }}" != "schedule" ] || [ "$h" -lt 9 ]; then echo "run=true" >> "$GITHUB_OUTPUT";
+          else echo "run=false" >> "$GITHUB_OUTPUT"; echo "KST ${h}시 – 늦게 도착한 예약 실행이라 건너뜀"; fi
+
   build:
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:

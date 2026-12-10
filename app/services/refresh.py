@@ -37,6 +37,23 @@ def report_date_today(tz_name: str) -> str:
     return datetime.now(ZoneInfo(tz_name)).date().isoformat()
 
 
+def _previous_news(report_date: str, days: int = 2) -> list[dict]:
+    """직전 보고서(최대 days개)에 실린 기사 — 같은 기사가 다음 날 다시 실리지 않게 제외용."""
+    out: list[dict] = []
+    try:
+        for d in [x for x in db.list_snapshot_dates(10) if x < report_date][:days]:
+            snap = db.load_snapshot(d)
+            if not snap:
+                continue
+            news = snap[0].get("news") or {}
+            out += (news.get("summary") or [])[:5] + (news.get("major") or [])[:5]
+            for items in (news.get("ib") or {}).values():
+                out += items or []
+    except Exception:  # 이전 보고서 조회 실패는 수집에 영향 없음
+        log.exception("이전 보고서 기사 목록 조회 실패")
+    return out
+
+
 def run_refresh(cfg) -> bool:
     """동기 실행. 이미 실행 중이면 False."""
     if not _run_lock.acquire(blocking=False):
@@ -57,7 +74,8 @@ def run_refresh(cfg) -> bool:
                            {"groups": {}, "chart": {}, "errors": {}})
             econ, econ_err = _safe("경제지표", lambda: collect_econ(client, ind_cat, now_local.date()),
                                    ([], ["경제지표 수집 실패"]))
-            news = _safe("뉴스", lambda: collect_news(client, news_cat, cfg),
+            previous = _previous_news(report_date)
+            news = _safe("뉴스", lambda: collect_news(client, news_cat, cfg, previous=previous),
                          {"summary": [], "major": [], "ib": {}, "errors": ["뉴스 수집 실패"]})
 
         # 같은 날짜 기존 스냅샷이 있으면 이번에 비어버린 섹션은 기존 값 유지

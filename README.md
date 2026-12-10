@@ -18,7 +18,7 @@
 | 시장 지표 36종 | 종가 / 전일비 / 1D / 1W / **1M**(원본 PDF의 N/A 를 실제 계산) |
 | 국내 증시 차트 | KOSPI·KOSDAQ 6개월 이중축 라인 차트(서버 SVG – 화면/PDF 동일) |
 | 미국 경제지표 | CPI·PPI·PCE·ISM·NFP 의 발표일/실제/예측/이전, 7일 이내 예정 발표는 Upcoming 표시 |
-| 뉴스 | 시황 Summary 5건, 주요 News 5건 — **당일자·전일 18시(KST) 이후 기사만** 사용(부족할 때만 범위 확대), 여러 언론 중복 보도 = 중요도 가중 |
+| 뉴스 | 시황 Summary·주요 News 각 5건 = **해외 2 + 국내 3** (같은 주제 중복 배제) — **당일자·전일 18시(KST) 이후 기사만** 사용(부족할 때만 범위 확대), **직전 2개 보고서에 실린 기사는 제외**, 최신성 우선 정렬 |
 | IB Deal Update | 더벨·IB토마토·딜사이트·블로터·벤처스퀘어·뉴스톰 + 키워드 검색 → ECM/DCM/IPO/M&A/부동산 자동 분류 |
 | PDF 다운로드 | 서버(Playwright/Chromium)에서 A4 PDF 생성 → `YYMMDD_IB Daily News Run.pdf`. 엔진이 없으면 브라우저 인쇄로 자동 폴백 |
 | 보고서 보관 | 날짜별 스냅샷 저장, 상단 날짜 선택으로 과거 보고서 열람/재다운로드 |
@@ -173,6 +173,7 @@ python -m pytest -q          # 테스트
 | `ORG_NAME` / `BRAND_MARK` / `BRAND_NAME` | IB Daily News Run / CMD / Capital Markets Daily | 보고서 상단 표기 |
 | `CHROME_EXECUTABLE` | (없음) | Playwright Chromium 대신 설치된 Chrome 경로 사용 시 |
 | `NEWS_LOOKBACK_HOURS` | 30 | IB Deal 뉴스 수집 기간(시황·주요 News 확대 시 최대 범위) |
+| `NEWS_OVERSEAS` / `NEWS_DOMESTIC` | 2 / 3 | 시황·주요 News 해외/국내 기사 수 |
 | `NEWS_FRESH_FROM_HOUR` | 18 | 시황·주요 News 는 전일 이 시각(KST) 이후 기사만 사용 |
 | `HTTP_TIMEOUT` | 15 | 외부 요청 타임아웃(초) |
 

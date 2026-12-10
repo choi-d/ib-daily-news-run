@@ -92,8 +92,10 @@ class Config:
     NEWS_LOOKBACK_HOURS_WEEKEND = _env_int("NEWS_LOOKBACK_HOURS_WEEKEND", 54)  # 토·일·월
     # 시황·주요 News: 전일 이 시각(KST) 이후 기사만 사용 (당일자 + 전일 밤)
     NEWS_FRESH_FROM_HOUR = _env_int("NEWS_FRESH_FROM_HOUR", 18)
-    NEWS_ITEMS_SUMMARY = _env_int("NEWS_ITEMS_SUMMARY", 5)
-    NEWS_ITEMS_MAJOR = _env_int("NEWS_ITEMS_MAJOR", 5)
+    NEWS_OVERSEAS = _env_int("NEWS_OVERSEAS", 2)    # 시황·주요 News 해외 기사 수
+    NEWS_DOMESTIC = _env_int("NEWS_DOMESTIC", 3)    # 시황·주요 News 국내 기사 수
+    NEWS_ITEMS_SUMMARY = NEWS_OVERSEAS + NEWS_DOMESTIC
+    NEWS_ITEMS_MAJOR = NEWS_OVERSEAS + NEWS_DOMESTIC
 
     # ---- PDF ----
     PDF_ENGINE = os.getenv("PDF_ENGINE", "playwright")  # playwright | browser
