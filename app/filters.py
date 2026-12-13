@@ -1,6 +1,7 @@
 """Jinja2 표시용 필터 (숫자 포맷, 등락 색상)."""
 from __future__ import annotations
 
+import re
 from datetime import date, datetime, timezone
 from zoneinfo import ZoneInfo
 
@@ -82,6 +83,23 @@ def kst(iso: str | None) -> str:
         return iso
 
 
+_ECON_NUM = re.compile(r"^\s*([+-]?)(\d[\d,]*(?:\.\d+)?)\s*([%A-Za-z]*)\s*$")
+
+
+def econ_val(v, decimals: int = 3) -> str:
+    """경제지표 값 표시: '3.25%' → '3.250%', '-6K' → '-6.000K', '55.4' → '55.400'. 숫자가 아니면 원문 유지."""
+    if v is None or str(v).strip() == "":
+        return "-"
+    m = _ECON_NUM.match(str(v))
+    if not m:
+        return str(v)
+    try:
+        num = float(m.group(2).replace(",", ""))
+    except ValueError:
+        return str(v)
+    return f"{m.group(1)}{num:,.{int(decimals)}f}{m.group(3)}"
+
+
 def register_filters(app) -> None:
     app.jinja_env.filters.update(fmt_num=fmt_num, fmt_chg=fmt_chg, fmt_pct=fmt_pct,
-                                 sign_class=sign_class, ko_date=ko_date, md=md, hm=hm, kst=kst)
+                                 sign_class=sign_class, ko_date=ko_date, md=md, hm=hm, kst=kst, econ_val=econ_val)

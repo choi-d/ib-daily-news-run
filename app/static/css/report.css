@@ -82,10 +82,12 @@ table.mkt tr.stale td.name::after { content: " *"; color: #c98a00; }
 .down { color: var(--down); }
 .flat { color: var(--ink); }
 
-table.econ col.c-date { width: 15%; }
-table.econ col.c-ev { width: 46%; }
+table.econ col.c-date { width: 12.5%; }
+table.econ col.c-ev { width: 41.5%; }
 table.econ thead th:first-child { overflow: visible; }
 table.econ td { text-align: right; }
+table.econ td:not(:first-child):not(.ev) { letter-spacing: -0.03em; font-size: .92em; }
+table.econ td.ev { letter-spacing: -0.02em; }
 table.econ tr.sep td { border-bottom: 0.2mm solid var(--line); }
 table.econ td:first-child, table.econ td.ev { text-align: left; }
 table.econ thead th:first-child { text-align: left; }

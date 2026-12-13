@@ -255,3 +255,13 @@ def test_region_seen_and_compose():
     assert regions == ["해외", "해외", "국내", "국내", "국내"]
     # 같은 주제(뉴욕증시)는 해외 2건에 중복되지 않음
     assert sum(1 for i in picked[:2] if "뉴욕" in i["title"] or "나스닥" in i["title"]) == 1
+
+
+def test_econ_val_three_decimals():
+    from app.filters import econ_val
+    assert econ_val("3.25%") == "3.250%"
+    assert econ_val("-6K") == "-6.000K"
+    assert econ_val("55.4") == "55.400"
+    assert econ_val("1,234.5K") == "1,234.500K"
+    assert econ_val(None) == "-"
+    assert econ_val("N/A") == "N/A"
